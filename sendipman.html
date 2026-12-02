@@ -1,9 +1,10 @@
 
-<HTML><HEAD><TITLE>Manpage of SENDIP</TITLE>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<HTML><HEAD><TITLE>Man page of SENDIP</TITLE>
 </HEAD><BODY>
 <H1>SENDIP</H1>
-Section: FSF (1)<BR>Updated: April 2015<BR><A HREF="#index">Index</A>
-<A HREF="/man/man2html">Return to Main Contents</A><HR>
+Section: FSF (1)<BR>Updated: December 2026<BR><A HREF="#index">Index</A>
+<A HREF="/cgi-bin/man/man2html">Return to Main Contents</A><HR>
 
 <A NAME="lbAB">&nbsp;</A>
 <H2>NAME</H2>
@@ -14,7 +15,7 @@ sendip - Send arbitrary IP packets
 
 <B>sendip</B>
 
-[<I>-v</I>] [<I>-l loopcount</I>] [<I>-t time</I>] [<I>-d data</I>] [<I>-h</I>] [<I>-f datafile</I>] [<I>-p module</I>] [<I>module options</I>] <I>hostname</I>
+[<I>-v</I>] [<I>-D</I>] [<I>-l loopcount</I>] [<I>-T time</I>] [<I>-d data</I>] [<I>-h</I>] [<I>-f datafile</I>] [<I>-p module</I>] [<I>module options</I>] [<I>hostname</I>]
 <A NAME="lbAD">&nbsp;</A>
 <H2>OPTIONS</H2>
 
@@ -29,10 +30,12 @@ help (this message)
 run loopcount times (0 means indefinitely)
 <DT><B>-p</B> module<DD>
 load the specified module (see below)
-<DT><B>-t</B> time<DD>
+<DT><B>-T</B> time<DD>
 wait time seconds between each loop run (0 means as fast as possible)
 <DT><B>-v</B><DD>
 be verbose
+<DT><B>-D</B><DD>
+dump packet(s) to stdout but don't send
 </DL>
 <P>
 
@@ -44,7 +47,7 @@ to generate N random(ish) data bytes;
 <DT>zN<DD>
 to generate N nul (zero) data bytes;
 <DT>tN<DD>
-to generate a timestamp (16 bytes) padded with N-16 nul (zero) bytes;
+to take N bytes of a native timeval timestamp, padded with zeros as needed;
 <DT>fF<DD>
 to read values from file F;
 <DT>0x or 0X<DD>
@@ -129,72 +132,6 @@ ipv4 ipv6 icmp tcp udp bgp rip ripng ntp
 ah dest esp frag gre hop route sctp wesp.
 </DL>
 <A NAME="lbAF">&nbsp;</A>
-<H3>Arguments for module bgp.so:</H3>
-
-<DL COMPACT>
-<DT><B>-bm</B> x<DD>
-BGP Marker field (format is &lt;hex byte&gt;:&lt;hex byte&gt;:...)
-<DT><DD>
-Default: FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF
-<DT><B>-bl</B> x<DD>
-Packet length
-<DT><DD>
-Default: Correct
-<DT><B>-bt</B> x<DD>
-Message Type (1 OPEN, 2 UPDATE, 3 NOTIFICATION, 4 KEEPALIVE)
-<DT><DD>
-Default: Derived from the body, or 4 (KEEPALIVE)
-<DT><B>-bo</B> x<DD>
-Open message.  Format is &lt;version&gt;:&lt;AS number&gt;:&lt;Hold time&gt;:&lt;BGP Identifier&gt;:&lt;Options length&gt;
-<DT><DD>
-Default: 4:1:90:127.0.0.1:Correct (Any parameter can be omitted to get the default)
-<DT><B>-boo</B> x<DD>
-Optional OPEN parameter.  Format is &lt;Type&gt;:&lt;Length&gt;:&lt;Value&gt; - value is in hex bytes separated by :s
-<DT><DD>
-Default: None, though length may be omitted to get correct value
-<DT><B>-bul</B> x<DD>
-Withdrawn routes length
-<DT><DD>
-Default: Correct
-<DT><B>-buw</B> x<DD>
-Withdrawn route.  Format is x.x.x.x/n:&lt;bytes for prefix&gt;
-<DT><DD>
-Default: Bytes field may be omitted to use the correct number
-<DT><B>-bus</B> x<DD>
-Attributes length
-<DT><DD>
-Default: Correct
-<DT><B>-bua</B> x<DD>
-Attribute.  Format is &lt;flags&gt;:&lt;type&gt;:&lt;length length (1 or 2):&lt;length&gt;:&lt;data&gt;
-<DT><DD>
-Default: The length fields may be omitted to use the correct value
-<DT><B>-bun</B> x<DD>
-NLRI Prefix.  Format is as for <B>-buw</B>
-<DT><DD>
-Default: As for <B>-buw</B>
-<DT><B>-bn</B> x<DD>
-Notification.  Format is &lt;code&gt;:&lt;subcode&gt;:&lt;data&gt;
-<DT><DD>
-Default: Data may be omitted for no data
-</DL>
-<A NAME="lbAG">&nbsp;</A>
-<H3>Arguments for module icmp.so:</H3>
-
-<DL COMPACT>
-<DT><B>-ct</B> x<DD>
-ICMP message type
-<DT><DD>
-Default: ICMP_ECHO (8), or ICMP6_ECHO_REQUEST (128) if embedded in an IPv6 packet
-<DT><B>-cd</B> x<DD>
-ICMP code
-<DT><DD>
-Default: 0
-<DT><B>-cc</B> x<DD>
-ICMP checksum
-<DT><DD>
-Default: Correct
-</DL>
-<A NAME="lbAH">&nbsp;</A>
 <H3>Arguments for module ipv4.so:</H3>
 
 <DL COMPACT>
@@ -273,7 +210,7 @@ IP option: stream identifier
 <DT><B>-iossr</B> x<DD>
 IP option: strict source route. Format: pointer:addr1:addr2:...
 </DL>
-<A NAME="lbAI">&nbsp;</A>
+<A NAME="lbAG">&nbsp;</A>
 <H3>Arguments for module ipv6.so:</H3>
 
 <DL COMPACT>
@@ -287,6 +224,8 @@ IPv6 traffic class
 Default: 0
 <DT><B>-6v</B> x<DD>
 IP version (you probably don't want to change this)
+<DT><DD>
+Default: 6
 <DT><B>-6p</B> x<DD>
 IPv6 priority
 <DT><DD>
@@ -312,100 +251,24 @@ IPv6 destination address
 <DT><DD>
 Default: Correct
 </DL>
-<A NAME="lbAJ">&nbsp;</A>
-<H3>Arguments for module ntp.so:</H3>
+<A NAME="lbAH">&nbsp;</A>
+<H3>Arguments for module icmp.so:</H3>
 
 <DL COMPACT>
-<DT><B>-nl</B> x<DD>
-NTP Leap Indicator
+<DT><B>-ct</B> x<DD>
+ICMP message type
 <DT><DD>
-Default: 00 (no warning)
-<DT><B>-ns</B> x<DD>
-NTP status
-<DT><DD>
-Default: 0 (clock operating OK)
-<DT><B>-nt</B> x<DD>
-NTP type
-<DT><DD>
-Default: 0 (unspecified)
-<DT><B>-np</B> x<DD>
-NTP precision
+Default: ICMP_ECHO (8), or ICMP6_ECHO_REQUEST (128) if embedded in an IPv6 packet
+<DT><B>-cd</B> x<DD>
+ICMP code
 <DT><DD>
 Default: 0
-<DT><B>-ne</B> x<DD>
-NTP estimated error
+<DT><B>-cc</B> x<DD>
+ICMP checksum
 <DT><DD>
-Default: 0.0
-<DT><B>-nd</B> x<DD>
-NTP estimated drift rate
-<DT><DD>
-Default: 0.0
-<DT><B>-nr</B> x<DD>
-NTP reference clock ID (string or IP or number)
-<DT><DD>
-Default: 0
-<DT><B>-nf</B> x<DD>
-NTP reference timestamp
-<DT><DD>
-Default: 0.0
-<DT><B>-no</B> x<DD>
-NTP originate timestamp
-<DT><DD>
-Default: 0.0
-<DT><B>-na</B> x<DD>
-NTP arrival (receive) timestamp
-<DT><DD>
-Default: 0.0
-<DT><B>-nx</B> x<DD>
-NTP xmit (transmit) timestamp
-<DT><DD>
-Default: 0.0
+Default: Correct
 </DL>
-<A NAME="lbAK">&nbsp;</A>
-<H3>Arguments for module rip.so:</H3>
-
-<DL COMPACT>
-<DT><B>-rv</B> x<DD>
-RIP version
-<DT><DD>
-Default: 2
-<DT><B>-rc</B> x<DD>
-RIP command (1=request, 2=response, 3=traceon (obsolete), 4=traceoff (obsolete), 5=poll (undocumented), 6=poll entry (undocumented)
-<DT><DD>
-Default: 1
-<DT><B>-re</B> x<DD>
-Add a RIP entry.  Format is: Address family:route tag:address:subnet mask:next hop:metric
-<DT><DD>
-Default: 2:0:0.0.0.0:255.255.255.0:0.0.0.0:16, any option my be left out to use the default
-<DT><B>-ra</B> x<DD>
-RIP authenticate packet, argument is the password; do not use any other RIP options on this RIP header
-<DT><B>-rd</B><DD>
-RIP default request - get router's entire routing table; do not use any other RIP options on this RIP header
-</DL>
-<A NAME="lbAL">&nbsp;</A>
-<H3>Arguments for module ripng.so:</H3>
-
-<DL COMPACT>
-<DT><B>-Rv</B> x<DD>
-RIPng version
-<DT><DD>
-Default: 1
-<DT><B>-Rc</B> x<DD>
-RIPng command (1=request, 2=response)
-<DT><DD>
-Default: 1
-<DT><B>-Rr</B> x<DD>
-RIPng reserved field (should be 0)
-<DT><DD>
-Default: 0
-<DT><B>-Re</B> x<DD>
-Add a RIPng entry.  Format is: Address/route tag/address/len/metric
-<DT><DD>
-Default: ::/0/128/1, any option my be left out to use the default
-<DT><B>-Rd</B><DD>
-RIPng default request - get router's entire routing table; do not use any other RIPng options on this RIPng header
-</DL>
-<A NAME="lbAM">&nbsp;</A>
+<A NAME="lbAI">&nbsp;</A>
 <H3>Arguments for module tcp.so:</H3>
 
 <DL COMPACT>
@@ -496,7 +359,7 @@ TCP option: selective ack (rfc2018), format is l_edge1:r_edge1,l_edge2:r_edge2..
 <DT><B>-tots</B> x<DD>
 TCP option: timestamp (rfc1323), format is tsval:tsecr
 </DL>
-<A NAME="lbAN">&nbsp;</A>
+<A NAME="lbAJ">&nbsp;</A>
 <H3>Arguments for module udp.so:</H3>
 
 <DL COMPACT>
@@ -516,6 +379,148 @@ Default: Correct
 UDP checksum
 <DT><DD>
 Default: Correct
+</DL>
+<A NAME="lbAK">&nbsp;</A>
+<H3>Arguments for module rip.so:</H3>
+
+<DL COMPACT>
+<DT><B>-rv</B> x<DD>
+RIP version
+<DT><DD>
+Default: 2
+<DT><B>-rc</B> x<DD>
+RIP command (1=request, 2=response, 3=traceon (obsolete), 4=traceoff (obsolete), 5=poll (undocumented), 6=poll entry (undocumented)
+<DT><DD>
+Default: 1
+<DT><B>-re</B> x<DD>
+Add a RIP entry.  Format is: Address family:route tag:address:subnet mask:next hop:metric
+<DT><DD>
+Default: 2:0:0.0.0.0:255.255.255.0:0.0.0.0:16, any option my be left out to use the default
+<DT><B>-ra</B> x<DD>
+RIP authenticate packet, argument is the password; do not use any other RIP options on this RIP header
+<DT><B>-rd</B><DD>
+RIP default request - get router's entire routing table; do not use any other RIP options on this RIP header
+</DL>
+<A NAME="lbAL">&nbsp;</A>
+<H3>Arguments for module ripng.so:</H3>
+
+<DL COMPACT>
+<DT><B>-Rv</B> x<DD>
+RIPng version
+<DT><DD>
+Default: 1
+<DT><B>-Rc</B> x<DD>
+RIPng command (1=request, 2=response)
+<DT><DD>
+Default: 1
+<DT><B>-Rr</B> x<DD>
+RIPng reserved field (should be 0)
+<DT><DD>
+Default: 0
+<DT><B>-Re</B> x<DD>
+Add a RIPng entry.  Format is: Address/route tag/prefix length/metric
+<DT><DD>
+Default: ::/0/128/1, any option my be left out to use the default
+<DT><B>-Rd</B><DD>
+RIPng default request - get router's entire routing table; do not use any other RIPng options on this RIPng header
+</DL>
+<A NAME="lbAM">&nbsp;</A>
+<H3>Arguments for module ntp.so:</H3>
+
+<DL COMPACT>
+<DT><B>-nl</B> x<DD>
+NTP Leap Indicator
+<DT><DD>
+Default: 00 (no warning)
+<DT><B>-ns</B> x<DD>
+NTP status
+<DT><DD>
+Default: 0 (clock operating OK)
+<DT><B>-nt</B> x<DD>
+NTP type
+<DT><DD>
+Default: 0 (unspecified)
+<DT><B>-np</B> x<DD>
+NTP precision
+<DT><DD>
+Default: 0
+<DT><B>-ne</B> x<DD>
+NTP estimated error
+<DT><DD>
+Default: 0.0
+<DT><B>-nd</B> x<DD>
+NTP estimated drift rate
+<DT><DD>
+Default: 0.0
+<DT><B>-nr</B> x<DD>
+NTP reference clock ID (string or IP or number)
+<DT><DD>
+Default: 0
+<DT><B>-nf</B> x<DD>
+NTP reference timestamp
+<DT><DD>
+Default: 0.0
+<DT><B>-no</B> x<DD>
+NTP originate timestamp
+<DT><DD>
+Default: 0.0
+<DT><B>-na</B> x<DD>
+NTP arrival (receive) timestamp
+<DT><DD>
+Default: 0.0
+<DT><B>-nx</B> x<DD>
+NTP xmit (transmit) timestamp
+<DT><DD>
+Default: 0.0
+</DL>
+<A NAME="lbAN">&nbsp;</A>
+<H3>Arguments for module bgp.so:</H3>
+
+<DL COMPACT>
+<DT><B>-bm</B> x<DD>
+BGP Marker field (format is &lt;hex byte&gt;:&lt;hex byte&gt;:...)
+<DT><DD>
+Default: FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF
+<DT><B>-bl</B> x<DD>
+Packet length
+<DT><DD>
+Default: Correct
+<DT><B>-bt</B> x<DD>
+Message Type (1 OPEN, 2 UPDATE, 3 NOTIFICATION, 4 KEEPALIVE)
+<DT><DD>
+Default: Derived from the body, or 4 (KEEPALIVE)
+<DT><B>-bo</B> x<DD>
+Open message.  Format is &lt;version&gt;:&lt;AS number&gt;:&lt;Hold time&gt;:&lt;BGP Identifier&gt;:&lt;Options length&gt;
+<DT><DD>
+Default: 4:1:90:127.0.0.1:Correct (Any parameter can be omitted to get the default)
+<DT><B>-boo</B> x<DD>
+Optional OPEN parameter.  Format is &lt;Type&gt;:&lt;Length&gt;:&lt;Value&gt; - value is in hex bytes separated by :s
+<DT><DD>
+Default: None, though length may be omitted to get correct value
+<DT><B>-bul</B> x<DD>
+Withdrawn routes length
+<DT><DD>
+Default: Correct
+<DT><B>-buw</B> x<DD>
+Withdrawn route.  Format is x.x.x.x/n:&lt;bytes for prefix&gt;
+<DT><DD>
+Default: Bytes field may be omitted to use the correct number
+<DT><B>-bus</B> x<DD>
+Attributes length
+<DT><DD>
+Default: Correct
+<DT><B>-bua</B> x<DD>
+Attribute.  Format is &lt;flags&gt;:&lt;type&gt;:&lt;length length (1 or 2):&lt;length&gt;:&lt;data&gt;
+<DT><DD>
+Default: The length fields may be omitted to use the correct value
+<DT><B>-bun</B> x<DD>
+NLRI Prefix.  Format is as for <B>-buw</B>
+<DT><DD>
+Default: As for <B>-buw</B>
+<DT><B>-bn</B> x<DD>
+Notification.  Format is &lt;code&gt;:&lt;subcode&gt;:&lt;data&gt;
+<DT><DD>
+Default: Data may be omitted for no data
 </DL>
 <A NAME="lbAO">&nbsp;</A>
 <H3>Arguments for module ah.so:</H3>
@@ -871,15 +876,15 @@ Default: Correct
 <DT><A HREF="#lbAD">OPTIONS</A><DD>
 <DL>
 <DT><A HREF="#lbAE">Modules available at compile time:</A><DD>
-<DT><A HREF="#lbAF">Arguments for module bgp.so:</A><DD>
-<DT><A HREF="#lbAG">Arguments for module icmp.so:</A><DD>
-<DT><A HREF="#lbAH">Arguments for module ipv4.so:</A><DD>
-<DT><A HREF="#lbAI">Arguments for module ipv6.so:</A><DD>
-<DT><A HREF="#lbAJ">Arguments for module ntp.so:</A><DD>
+<DT><A HREF="#lbAF">Arguments for module ipv4.so:</A><DD>
+<DT><A HREF="#lbAG">Arguments for module ipv6.so:</A><DD>
+<DT><A HREF="#lbAH">Arguments for module icmp.so:</A><DD>
+<DT><A HREF="#lbAI">Arguments for module tcp.so:</A><DD>
+<DT><A HREF="#lbAJ">Arguments for module udp.so:</A><DD>
 <DT><A HREF="#lbAK">Arguments for module rip.so:</A><DD>
 <DT><A HREF="#lbAL">Arguments for module ripng.so:</A><DD>
-<DT><A HREF="#lbAM">Arguments for module tcp.so:</A><DD>
-<DT><A HREF="#lbAN">Arguments for module udp.so:</A><DD>
+<DT><A HREF="#lbAM">Arguments for module ntp.so:</A><DD>
+<DT><A HREF="#lbAN">Arguments for module bgp.so:</A><DD>
 <DT><A HREF="#lbAO">Arguments for module ah.so:</A><DD>
 <DT><A HREF="#lbAP">Arguments for module dest.so:</A><DD>
 <DT><A HREF="#lbAQ">Arguments for module esp.so:</A><DD>
@@ -893,8 +898,8 @@ Default: Correct
 </DL>
 <HR>
 This document was created by
-<A HREF="/man/man2html">man2html</A>,
+<A HREF="/cgi-bin/man/man2html">man2html</A>,
 using the manual pages.<BR>
-Time: 17:43:56 GMT, April 27, 2015
+Time: 13:35:52 GMT, December 02, 2026
 </BODY>
 </HTML>
