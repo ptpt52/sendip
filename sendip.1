@@ -68,10 +68,10 @@ For example, the arguments
 generate a random 10.1.1.xx source address and random udp source port.
 .PP
 sendip may be run repeatedly by using the \fB\-l\fR (loop) argument.
-Each packet sent will be identical unless random (rN) or
-file (fF) arguments are used.
+Each iteration rebuilds the packet. Random values, timestamps, file-backed
+fields and random defaults can vary between packets.
 When looping, sendip will send packets as quickly as possible
-unless a time delay (-t) argument is specified.
+unless a time delay (-T) argument is specified.
 .PP
 File arguments are read line by line, with the contents of
 the line then substituted for the corresponding argument.

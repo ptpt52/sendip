@@ -50,8 +50,8 @@ and then trim back to the minimum required for proper alignment during
 finalization.
 
 5. Added outer looping ability, so one invocation can produce a stream
-of packets. Note that unless some random (rXX) fields or other changing
-fields have been added, the packets will all be identical.
+of packets. Each iteration rebuilds the packet, including random defaults,
+timestamps, and file-backed fields.
 
 6. Expanded and made more uniform parameter handling. Most parameters
 can now be specified either literally, as a random (rXX) value, or

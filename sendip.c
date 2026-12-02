@@ -503,8 +503,8 @@ static void print_usage(void) {
 	fprintf(stderr, "generate a random 10.1.1.xx source address and random udp source port.\n\n");
 
 	fprintf(stderr, "sendip may be run repeatedly by using the -l (loop) argument.\n");
-	fprintf(stderr, "Each packet sent will be identical unless random (rN) or\n");
-	fprintf(stderr, "file (fF) arguments are used.\n");
+	fprintf(stderr, "Each iteration rebuilds the packet. Random values, timestamps, file-backed\n");
+	fprintf(stderr, "fields and random defaults can vary between packets.\n");
 	fprintf(stderr, "When looping, sendip will send packets as quickly as possible\n");
 	fprintf(stderr, "unless a time delay (-T) argument is specified.\n");
 	fprintf(stderr, "\nFile arguments are read line by line, with the contents of\n");

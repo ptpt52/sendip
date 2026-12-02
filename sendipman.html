@@ -75,10 +75,10 @@ For example, the arguments
 <P>
 
 sendip may be run repeatedly by using the <B>-l</B> (loop) argument.
-Each packet sent will be identical unless random (rN) or
-file (fF) arguments are used.
+Each iteration rebuilds the packet. Random values, timestamps, file-backed
+fields and random defaults can vary between packets.
 When looping, sendip will send packets as quickly as possible
-unless a time delay (-t) argument is specified.
+unless a time delay (-T) argument is specified.
 <P>
 
 File arguments are read line by line, with the contents of
