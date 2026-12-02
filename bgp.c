@@ -488,13 +488,12 @@ bool do_opt (char        *optstring,
 				            "after header or -bul\n");
 				rc = FALSE;
 			} else {
-				rem_ptr = ptr;
 				memcpy(ptr, nlri, nlri_length);
 				ptr+=nlri_length;
 
 				if (!(pack->modified & BGP_MOD_WDR_LEN)) {
 					PUTSHORT(state->wdr_len_ptr,
-					         GETSHORT(state->wdr_len_ptr) + ptr - rem_ptr);
+					         GETSHORT(state->wdr_len_ptr) + nlri_length);
 				}
 				state->prev_part = BGP_UPDATE_WDR;
 			}
