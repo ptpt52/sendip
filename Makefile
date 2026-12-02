@@ -116,8 +116,18 @@ sendipman.html:	sendip.1
 	trap 'rm -f "$$tmpdir/converted" "$$tmpdir/$@"; rmdir "$$tmpdir"' 0; \
 	trap 'exit 1' HUP INT TERM; \
 	man2html "$<" > "$$tmpdir/converted" && \
-	sed '1d' "$$tmpdir/converted" > "$$tmpdir/$@" && \
-	test -s "$$tmpdir/$@" && mv -f "$$tmpdir/$@" "$@"
+	awk ' \
+		!body && tolower($$0) ~ /^status:/ { \
+			if (tolower($$0) !~ /^status:[[:space:]]*2[0-9][0-9]([[:space:]]|$$)/) exit 1; next \
+		} \
+		!body && tolower($$0) ~ /^content-type:/ { next } \
+		tolower($$0) ~ /^[[:space:]]*<html([[:space:]>])/ { html=1 } \
+		/[^[:space:]]/ { body=1 } \
+		{ print } \
+		END { if (!html) exit 1 } \
+	' "$$tmpdir/converted" > "$$tmpdir/$@" || \
+		{ printf '%s\n' 'man2html did not produce a valid manual' >&2; exit 1; }; \
+	mv -f "$$tmpdir/$@" "$@"
 
 sendip.spec:	sendip.spec.in VERSION
 	@tmpdir=$$(mktemp -d "$@.XXXXXXXX") || exit 1; \
