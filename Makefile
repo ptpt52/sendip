@@ -164,7 +164,7 @@ clean-mec:
 
 veryclean:
 			$(MAKE) clean
-			rm -f sendip.spec sendip.1
+			rm -f sendip.spec sendip.1 sendipman.html
 
 install:		all
 			if [ ! -s sendip.1 ]; then $(MAKE) sendip.1; fi
