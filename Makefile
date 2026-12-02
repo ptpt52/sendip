@@ -143,17 +143,19 @@ sendip.spec:	sendip.spec.in VERSION
 	mv -f "$$tmpdir/$@" "$@"
 
 define build_module
-$(CC) $(CPPFLAGS) -I. $(SENDIP_CPPFLAGS) $(MODULE_CPPFLAGS) $(CFLAGS) $(SENDIP_CFLAGS) \
+$(CC) $(CPPFLAGS) -I. $(SENDIP_CPPFLAGS) $(MODULE_CPPFLAGS) $(1) $(CFLAGS) $(SENDIP_CFLAGS) \
 	$(DEPFLAGS) $(LIBCFLAGS) $(LDFLAGS) -o $@ $< $(LIBS) $(LDLIBS)
 endef
 
 %.so: %.c $(LIBS)
-	$(build_module)
+	$(call build_module)
 
-mec/hop.so: private MODULE_CPPFLAGS = -DHOP_OPT
-mec/dest.so: private MODULE_CPPFLAGS = -DDEST_OPT
+# Pass module-specific flags explicitly for GNU make 3.81 compatibility.
+mec/hop.so: mec/hop.c $(LIBS)
+	$(call build_module,-DHOP_OPT)
+
 mec/dest.so: mec/hop.c $(LIBS)
-	$(build_module)
+	$(call build_module,-DDEST_OPT)
 
 .PHONY:	all check subdirs man clean clean-mec veryclean install install-mec FORCE_LIBDIR
 
