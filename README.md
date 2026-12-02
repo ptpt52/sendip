@@ -8,6 +8,9 @@ sendip
 Run `make check` with Python 3 to verify packet dumps and module callbacks
 locally without sending packets.
 
+When regenerating the manuals with `make man`, set `SOURCE_DATE_EPOCH` to
+derive the manual date from a fixed UTC timestamp.
+
 ### Module compatibility
 
 SendIP and its modules use the standard C `bool` type from `<stdbool.h>`.

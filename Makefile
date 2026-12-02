@@ -123,7 +123,8 @@ sendipman.html:	sendip.1
 		!body && tolower($$0) ~ /^content-type:/ { next } \
 		tolower($$0) ~ /^[[:space:]]*<html([[:space:]>])/ { html=1 } \
 		/[^[:space:]]/ { body=1 } \
-		{ print } \
+		footer && /^Time: / { next } \
+		{ print; footer=(tolower($$0) == "using the manual pages.<br>") } \
 		END { if (!html) exit 1 } \
 	' "$$tmpdir/converted" > "$$tmpdir/$@" || \
 		{ printf '%s\n' 'man2html did not produce a valid manual' >&2; exit 1; }; \

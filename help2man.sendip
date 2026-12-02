@@ -204,7 +204,20 @@ my $help_text = join '', map { s/ +$//; expand $_ } @help_lines;
 $help_text =~ /^Usage: /m or die "$this_program: missing usage from ./sendip\n";
 
 
-my $date = strftime "%B %Y", localtime;
+my @date_parts;
+if (exists $ENV{SOURCE_DATE_EPOCH})
+{
+    my $epoch = $ENV{SOURCE_DATE_EPOCH};
+    die "$this_program: invalid SOURCE_DATE_EPOCH\n"
+	unless $epoch =~ /\A-?[0-9]+\z/;
+    @date_parts = gmtime $epoch;
+    die "$this_program: SOURCE_DATE_EPOCH is out of range\n" unless @date_parts;
+}
+else
+{
+    @date_parts = localtime;
+}
+my $date = strftime "%B %Y", @date_parts;
 (my $program = "./sendip") =~ s!.*/!!;
 my $package = $program;
 
