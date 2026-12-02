@@ -727,7 +727,7 @@ int main(int argc, char *const argv[]) {
 
 	int num_modules=0;
 
-	packet_buffer buffer={0};
+	packet_buffer buffer={.bytes={0}};
 
 	/*@@*/
 	int loopcount=1;
