@@ -133,7 +133,7 @@ sendip.spec:	sendip.spec.in VERSION
 	@tmpdir=$$(mktemp -d "$@.XXXXXXXX") || exit 1; \
 	trap 'rm -f "$$tmpdir/$@"; rmdir "$$tmpdir"' 0; \
 	trap 'exit 1' HUP INT TERM; \
-	source_version=$$(cat VERSION) || exit 1; \
+	source_version=$$(awk 'NR == 1 { sub(/\r$$/, ""); print; exit }' VERSION) || exit 1; \
 	if [ -z "$$source_version" ]; then printf '%s\n' 'VERSION is empty' >&2; exit 1; fi; \
 	rpm_version=$$(printf '%s' "$$source_version" | tr '-' '.') && \
 	{ printf '%%define source_version %s\n' "$$source_version" && \
