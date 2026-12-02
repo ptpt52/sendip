@@ -52,6 +52,14 @@ const u_int32_t BGP_MOD_LENGTH =   0x00000001;
 const u_int32_t BGP_MOD_OPT_LEN =  0x00000002;
 const u_int32_t BGP_MOD_WDR_LEN =  0x00000004;
 const u_int32_t BGP_MOD_ATTR_LEN = 0x00000008;
+const u_int32_t BGP_MOD_TYPE =     0x00000010;
+
+enum {
+	BGP_TYPE_OPEN = 1,
+	BGP_TYPE_UPDATE,
+	BGP_TYPE_NOTIFICATION,
+	BGP_TYPE_KEEPALIVE,
+};
 
 
 /*
@@ -80,7 +88,7 @@ sendip_option bgp_opts[] = {
 	{ "l", TRUE, "Packet length", "Correct" },
 	{	"t", TRUE, "Message Type (1 OPEN, 2 UPDATE, 3 NOTIFICATION, 4 "
 		"KEEPALIVE)",
-		"4 (KEEPALIVE)"
+		"Derived from the body, or 4 (KEEPALIVE)"
 	},
 	{	"o", TRUE, "Open message.  Format is <version>:<AS number>:"
 		"<Hold time>:<BGP Identifier>:<Options length>",
@@ -163,7 +171,7 @@ sendip_data *initialize (void)
 		state->len_ptr = ptr;
 		PUTSHORT(ptr, 19);
 		ptr += 2;
-		*ptr++ = 4;
+		*ptr++ = BGP_TYPE_KEEPALIVE;
 
 		data->alloc_len = ptr - (u_int8_t *)data->data;
 		state->prev_part = BGP_HEADER;
@@ -372,6 +380,7 @@ bool do_opt (char        *optstring,
 		if (!bgp_scalar_argument(optarg, 0, &scalar)) return FALSE;
 		rem_ptr = (u_int8_t *)pack->data + 18;
 		*rem_ptr = (u_int8_t)scalar;
+		pack->modified |= BGP_MOD_TYPE;
 		break;
 	case 'o':
 		switch (optstring[2]) {
@@ -703,6 +712,18 @@ bool finalize (char        *hdrs,
 {
 	if (index<1 || hdrs[index - 1] != 't') {
 		usage_error("WARNING: BGP should be carried over TCP\n");
+	}
+	if (!(pack->modified & BGP_MOD_TYPE)) {
+		const bgp_state *state=pack->private;
+		u_int8_t type;
+		switch (state->prev_part) {
+		case BGP_HEADER: type=BGP_TYPE_KEEPALIVE; break;
+		case BGP_OPEN:
+		case BGP_OPEN_OPT: type=BGP_TYPE_OPEN; break;
+		case BGP_NOTFN: type=BGP_TYPE_NOTIFICATION; break;
+		default: type=BGP_TYPE_UPDATE; break;
+		}
+		((u_int8_t *)pack->data)[18]=type;
 	}
 	return TRUE;
 }

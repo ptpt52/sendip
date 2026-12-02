@@ -105,6 +105,22 @@ class PacketOptions(unittest.TestCase):
         self.assertEqual(len(result.stdout), 28)
         self.assertEqual(struct.unpack_from("!H", result.stdout, 22), (5000,))
 
+    def test_bgp_type_follows_body_unless_explicit(self):
+        cases = [
+            ([], 4, b""),
+            (["-bo", ""], 1, bytes.fromhex("040001005a7f00000100")),
+            (["-buw", "192.0.2.0/24"], 2, bytes.fromhex("000418c000020000")),
+            (["-bn", "2:0"], 3, b"\x02\x00"),
+            (["-bt", "99", "-bo", ""], 99, bytes.fromhex("040001005a7f00000100")),
+        ]
+        for options, kind, body in cases:
+            with self.subTest(options=options):
+                packet = self.dump(
+                    "-p", "ipv4", "-ii", "1", "-p", "tcp", "-tn", "1",
+                    "-p", "bgp", *options, "127.0.0.1",
+                )
+                self.assertEqual(packet[56:], struct.pack("!HB", 19 + len(body), kind) + body)
+
     @unittest.skipUnless(Path("/dev/stdin").exists(), "/dev/stdin is unavailable")
     def test_raw_stream_is_cached_for_each_packet(self):
         payload = bytes(range(256)) * 64
