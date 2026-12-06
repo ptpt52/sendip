@@ -3,194 +3,161 @@
 <HTML><HEAD><TITLE>Man page of SENDIP</TITLE>
 </HEAD><BODY>
 <H1>SENDIP</H1>
-Section: FSF (1)<BR>Updated: December 2026<BR><A HREF="#index">Index</A>
-<A HREF="/cgi-bin/man/man2html">Return to Main Contents</A><HR>
+Section: SendIP Manual (1)<BR>Updated: December 2026<BR><A HREF="#index">Index</A>
+<HR>
 
 <A NAME="lbAB">&nbsp;</A>
 <H2>NAME</H2>
 
-sendip - Send arbitrary IP packets
+sendip - Assemble, inspect and send IP packets
 <A NAME="lbAC">&nbsp;</A>
 <H2>SYNOPSIS</H2>
 
 <B>sendip</B>
 
-[<I>-v</I>] [<I>-D</I>] [<I>-l loopcount</I>] [<I>-T time</I>] [<I>-d data</I>] [<I>-h</I>] [<I>-f datafile</I>] [<I>-p module</I>] [<I>module options</I>] [<I>hostname</I>]
+[<I>-D</I>] [<I>-h</I>] [<I>-v</I>] [<I>-l count</I>] [<I>-T seconds</I>] [<I>-d data | -f file</I>] [<I>-p module</I>] [<I>module options</I>] [<I>hostname</I>]
 <A NAME="lbAD">&nbsp;</A>
+<H2>DESCRIPTION</H2>
+
+SendIP assembles IPv4 and IPv6 packets from protocol modules. List
+modules from outermost to innermost, starting with ipv4 or ipv6.
+A module name can be a short name or a path to a shared library.
+<P>
+
+A positional hostname supplies the raw-socket destination and the
+default outer IP destination. Sending requires raw-socket privileges.
+Use <B>-id</B> or <B>-6d</B> to specify the destination written into the IP header.
+Omit the hostname to dump bytes with the default loopback destination.
+IP source addresses also default to loopback.
+<A NAME="lbAE">&nbsp;</A>
 <H2>OPTIONS</H2>
 
 <DL COMPACT>
-<DT><B>-d</B> data<DD>
-add this data as a string to the end of the packet
-<DT><B>-f</B> datafile<DD>
-read packet data from file
-<DT><B>-h</B><DD>
-help (this message)
-<DT><B>-l</B> loopcount<DD>
-run loopcount times (0 means indefinitely)
-<DT><B>-p</B> module<DD>
-load the specified module (see below)
-<DT><B>-T</B> time<DD>
-wait time seconds between each loop run (0 means as fast as possible)
-<DT><B>-v</B><DD>
-be verbose
 <DT><B>-D</B><DD>
-dump packet(s) to stdout but don't send
+write raw packet bytes to standard output
+<DT><B>-h</B><DD>
+show this help and options for selected modules on standard error
+<DT><B>-v</B><DD>
+show module activity and, in send mode, packet bytes on standard error
+<DT><B>-l</B> count<DD>
+generate count packets (default 1, 0 runs indefinitely)
+<DT><B>-T</B> seconds<DD>
+wait this many whole seconds between packets (default 0)
+<DT><B>-d</B> data<DD>
+decode and append data on each iteration
+<DT><B>-f</B> file<DD>
+read raw payload bytes to EOF once and reuse them on each iteration
+<DT><B>-p</B> module<DD>
+add a protocol module (repeat to add more headers)
 </DL>
 <P>
 
-Packet data, and argument values for many header fields, may
-specified as
+Choose one payload option, <B>-d</B> or <B>-f</B>. Each iteration rebuilds the
+packet, so random values, timestamps and file-backed fields can vary.
+<P>
+
+Without protocol modules, <B>-D</B> dumps the payload bytes alone.
+<A NAME="lbAF">&nbsp;</A>
+<H3>Byte arguments:</H3>
+
 <DL COMPACT>
 <DT>rN<DD>
-to generate N random(ish) data bytes;
+N pseudorandom bytes
 <DT>zN<DD>
-to generate N nul (zero) data bytes;
+N zero bytes
 <DT>tN<DD>
-to take N bytes of a native timeval timestamp, padded with zeros as needed;
-<DT>fF<DD>
-to read values from file F;
+N bytes from a native timeval timestamp, padded with zeros as needed
 <DT>0x or 0X<DD>
-followed by hex digits;
+hexadecimal pairs, one pair per byte
 <DT>0<DD>
-followed by octal digits;
-<DT>1-9<DD>
-followed by decimal number for decimal digits;
+three-digit octal byte groups after the leading zero
+<DT>fF<DD>
+the next line from text file F
 </DL>
 <P>
 
-Any other stream of bytes is taken literally.
+The byte generators accept lengths up to 8192. Other strings are
+taken literally. Numeric fields often accept decimal, octal, hex
+and generated values. IPv4 addresses also accept CIDR notation for
+a random address in a prefix.
 <P>
 
-IPv4 addresses may be specified by the methods above,
-or by CIDR-style notation to indicate a random host address
-within a subnet.
+Text files used as fF inputs are cached, read in command-line order
+and restarted after the last line. References to the same filename
+share a position. The consuming option decodes each substituted line.
 <P>
 
-For example, the arguments
-<DL COMPACT>
-<DT>
-<B>-p</B> ipv4 <B>-is</B> 10.1.1.0/24 <B>-p</B> udp <B>-us</B> r2
-</DL>
-<P>
-
-<DD>generate a random 10.1.1.xx source address and random udp source port.
-<P>
-
-sendip may be run repeatedly by using the <B>-l</B> (loop) argument.
-Each iteration rebuilds the packet. Random values, timestamps, file-backed
-fields and random defaults can vary between packets.
-When looping, sendip will send packets as quickly as possible
-unless a time delay (-T) argument is specified.
-<P>
-
-File arguments are read line by line, with the contents of
-the line then substituted for the corresponding argument.
-For example, assume the file F contains the four lines:
-<DL COMPACT>
-<DT><DD>
-10.1.1.1
-<DT><DD>
-1000
-<DT><DD>
-10.1.1.2
-<DT><DD>
-2000
-</DL>
-<P>
-
-Then the arguments
-<DL COMPACT>
-<DT>
-<B>-l</B> 2 <B>-p</B> ipv4 <B>-id</B> fF <B>-p</B> udp <B>-ud</B> fF
-</DL>
-<P>
-
-<DD>would produce two UDP packets, one to 10.1.1.1:1000 and
-one to 10.1.1.2:2000
-When the lines in the file are exhausted, it is rewound
-and read from the beginning again.
-<P>
-
-Modules are loaded in the order the <B>-p</B> option appears.  The headers from
-each module are put immediately inside the headers from the previous module in
-the final packet.  For example, to embed bgp inside tcp inside ipv4, do
-sendip <B>-p</B> ipv4 <B>-p</B> tcp <B>-p</B> bgp ....
-<P>
-
-Modules may be repeated to create multiple instances of a given header
-type. For example, to create an ipip tunneled packet (ipv4 inside ipv4), do
-sendip <B>-p</B> ipv4 &lt;outer header arguments&gt; <B>-p</B> ipv4 &lt;inner header arguments&gt; ....
-In the case of repeated modules, arguments are applied to the closest matching
-module in the command line.
-<A NAME="lbAE">&nbsp;</A>
-<H3>Modules available at compile time:</H3>
+Module options apply to the most recent preceding module that accepts
+them, or to the first matching module that follows them. Place each
+repeated module's options after its own <B>-p</B>.
+<A NAME="lbAG">&nbsp;</A>
+<H3>Protocol modules in the default build:</H3>
 
 <DL COMPACT>
 <DT><DD>
-ipv4 ipv6 icmp tcp udp bgp rip ripng ntp
-ah dest esp frag gre hop route sctp wesp.
+ipv4 ipv6 icmp tcp udp rip ripng ntp bgp
+ah dest esp frag gre hop route sctp wesp
 </DL>
-<A NAME="lbAF">&nbsp;</A>
+<A NAME="lbAH">&nbsp;</A>
 <H3>Arguments for module ipv4.so:</H3>
 
 <DL COMPACT>
 <DT><B>-is</B> x<DD>
-Source IP address (see README)
+IPv4 source address
 <DT><DD>
 Default: 127.0.0.1
 <DT><B>-id</B> x<DD>
-Destination IP address
+IPv4 destination address
 <DT><DD>
-Default: Correct
+Default: Positional host or 127.0.0.1 for the outer header, 0.0.0.0 for inner headers
 <DT><B>-ih</B> x<DD>
-IP header length (see README)
+IPv4 header length in 32-bit words
 <DT><DD>
-Default: Correct
+Default: Length of the padded header in words
 <DT><B>-iv</B> x<DD>
-IP version (you almost definitely don't want to change this)
+IPv4 version field
 <DT><DD>
 Default: 4
 <DT><B>-iy</B> x<DD>
-IP type of service
+IPv4 type of service
 <DT><DD>
 Default: 0
 <DT><B>-il</B> x<DD>
-Total IP packet length (see README)
+IPv4 total length in bytes
 <DT><DD>
-Default: Correct
+Default: Header and payload length
 <DT><B>-ii</B> x<DD>
-IP packet ID (see README)
+IPv4 identification
 <DT><DD>
 Default: Random
 <DT><B>-ifr</B> x<DD>
-IP reserved flag (see README)
+IPv4 reserved flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-ifd</B> x<DD>
-IP don't fragment flag (see README)
+IPv4 don't fragment flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-ifm</B> x<DD>
-IP more fragments flag (see README)
+IPv4 more fragments flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-if</B> x<DD>
-IP fragment offset
+IPv4 fragment offset in 8-byte units
 <DT><DD>
 Default: 0
 <DT><B>-it</B> x<DD>
-IP time to live
+IPv4 time to live
 <DT><DD>
 Default: 255
 <DT><B>-ip</B> x<DD>
-IP protocol
+IPv4 protocol number
 <DT><DD>
-Default: Correct, or set by underlying protocol
+Default: Protocol of the following header
 <DT><B>-ic</B> x<DD>
-IP checksum (see README)
+IPv4 header checksum
 <DT><DD>
-Default: Correct
+Default: Calculated from the header
 <DT><B>-ionum</B> x<DD>
 IP option as string of hex bytes (length is always correct)
 <DT><DD>
@@ -210,12 +177,12 @@ IP option: stream identifier
 <DT><B>-iossr</B> x<DD>
 IP option: strict source route. Format: pointer:addr1:addr2:...
 </DL>
-<A NAME="lbAG">&nbsp;</A>
+<A NAME="lbAI">&nbsp;</A>
 <H3>Arguments for module ipv6.so:</H3>
 
 <DL COMPACT>
 <DT><B>-6f</B> x<DD>
-IPv6 flow ID
+IPv6 flow label
 <DT><DD>
 Default: 0
 <DT><B>-6t</B> x<DD>
@@ -223,7 +190,7 @@ IPv6 traffic class
 <DT><DD>
 Default: 0
 <DT><B>-6v</B> x<DD>
-IP version (you probably don't want to change this)
+IPv6 version field
 <DT><DD>
 Default: 6
 <DT><B>-6p</B> x<DD>
@@ -231,27 +198,27 @@ IPv6 priority
 <DT><DD>
 Default: 0
 <DT><B>-6l</B> x<DD>
-IPv6 payload length
+IPv6 payload length in bytes
 <DT><DD>
-Default: Correct
+Default: Calculated payload length, or 0 for a jumbogram
 <DT><B>-6h</B> x<DD>
 IPv6 hop limit
 <DT><DD>
 Default: 32
 <DT><B>-6n</B> x<DD>
-IPv6 next header
+IPv6 Next Header by protocol name or number
 <DT><DD>
-Default: Correct
+Default: Protocol of the following header
 <DT><B>-6s</B> x<DD>
-IPv6 source address
+IPv6 source address (literal)
 <DT><DD>
 Default: ::1
 <DT><B>-6d</B> x<DD>
-IPv6 destination address
+IPv6 destination address (literal)
 <DT><DD>
-Default: Correct
+Default: Positional host or ::1 for the outer header, :: for inner headers
 </DL>
-<A NAME="lbAH">&nbsp;</A>
+<A NAME="lbAJ">&nbsp;</A>
 <H3>Arguments for module icmp.so:</H3>
 
 <DL COMPACT>
@@ -268,7 +235,7 @@ ICMP checksum
 <DT><DD>
 Default: Correct
 </DL>
-<A NAME="lbAI">&nbsp;</A>
+<A NAME="lbAK">&nbsp;</A>
 <H3>Arguments for module tcp.so:</H3>
 
 <DL COMPACT>
@@ -289,45 +256,45 @@ TCP ack number
 <DT><DD>
 Default: 0
 <DT><B>-tt</B> x<DD>
-TCP data offset
+TCP data offset in 32-bit words
 <DT><DD>
-Default: Correct
+Default: Length of the padded header in words
 <DT><B>-tr</B> x<DD>
 TCP header reserved field EXCLUDING ECN and CWR bits
 <DT><DD>
 Default: 0
 <DT><B>-tfe</B> x<DD>
-TCP ECN bit (rfc2481)
+TCP ECE flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-tfc</B> x<DD>
-TCP CWR bit (rfc2481)
+TCP CWR flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-tfu</B> x<DD>
-TCP URG bit
+TCP URG flag (0 or 1)
 <DT><DD>
-Default: 0, or 1 if <B>-tu</B> specified (options are 0,1,r)
+Default: 0, or 1 if <B>-tu</B> is specified
 <DT><B>-tfa</B> x<DD>
-TCP ACK bit
+TCP ACK flag (0 or 1)
 <DT><DD>
-Default: 0, or 1 if <B>-ta</B> specified (options are 0,1,r)
+Default: 0, or 1 if <B>-ta</B> is specified
 <DT><B>-tfp</B> x<DD>
-TCP PSH bit
+TCP PSH flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-tfr</B> x<DD>
-TCP RST bit
+TCP RST flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-tfs</B> x<DD>
-TCP SYN bit
+TCP SYN flag (0 or 1)
 <DT><DD>
-Default: 1 (options are 0,1,r)
+Default: 1
 <DT><B>-tff</B> x<DD>
-TCP FIN bit
+TCP FIN flag (0 or 1)
 <DT><DD>
-Default: 0 (options are 0,1,r)
+Default: 0
 <DT><B>-tw</B> x<DD>
 TCP window size
 <DT><DD>
@@ -359,7 +326,7 @@ TCP option: selective ack (rfc2018), format is l_edge1:r_edge1,l_edge2:r_edge2..
 <DT><B>-tots</B> x<DD>
 TCP option: timestamp (rfc1323), format is tsval:tsecr
 </DL>
-<A NAME="lbAJ">&nbsp;</A>
+<A NAME="lbAL">&nbsp;</A>
 <H3>Arguments for module udp.so:</H3>
 
 <DL COMPACT>
@@ -372,15 +339,15 @@ UDP destination port
 <DT><DD>
 Default: 0
 <DT><B>-ul</B> x<DD>
-UDP packet length
+UDP datagram length in bytes
 <DT><DD>
-Default: Correct
+Default: Header and payload length, or 0 for a UDP jumbogram
 <DT><B>-uc</B> x<DD>
 UDP checksum
 <DT><DD>
-Default: Correct
+Default: Calculated from the datagram and IP pseudo-header
 </DL>
-<A NAME="lbAK">&nbsp;</A>
+<A NAME="lbAM">&nbsp;</A>
 <H3>Arguments for module rip.so:</H3>
 
 <DL COMPACT>
@@ -389,19 +356,19 @@ RIP version
 <DT><DD>
 Default: 2
 <DT><B>-rc</B> x<DD>
-RIP command (1=request, 2=response, 3=traceon (obsolete), 4=traceoff (obsolete), 5=poll (undocumented), 6=poll entry (undocumented)
+RIP command (1 for request, 2 for response)
 <DT><DD>
 Default: 1
 <DT><B>-re</B> x<DD>
-Add a RIP entry.  Format is: Address family:route tag:address:subnet mask:next hop:metric
+Add a RIP entry using family:tag:address:mask:next-hop:metric. Keep all separators and leave any field empty to use its default.
 <DT><DD>
-Default: 2:0:0.0.0.0:255.255.255.0:0.0.0.0:16, any option my be left out to use the default
+Default: 2:0:0.0.0.0:255.255.255.0:0.0.0.0:16
 <DT><B>-ra</B> x<DD>
-RIP authenticate packet, argument is the password; do not use any other RIP options on this RIP header
+Add a RIP v2 simple-password entry first (up to 16 bytes)
 <DT><B>-rd</B><DD>
-RIP default request - get router's entire routing table; do not use any other RIP options on this RIP header
+Set the command to request and add a full-table request entry
 </DL>
-<A NAME="lbAL">&nbsp;</A>
+<A NAME="lbAN">&nbsp;</A>
 <H3>Arguments for module ripng.so:</H3>
 
 <DL COMPACT>
@@ -418,13 +385,13 @@ RIPng reserved field (should be 0)
 <DT><DD>
 Default: 0
 <DT><B>-Re</B> x<DD>
-Add a RIPng entry.  Format is: Address/route tag/prefix length/metric
+Add a RIPng entry using address/tag/prefix-length/metric. Keep all separators and leave any field empty to use its default.
 <DT><DD>
-Default: ::/0/128/1, any option my be left out to use the default
+Default: ::/0/128/16
 <DT><B>-Rd</B><DD>
-RIPng default request - get router's entire routing table; do not use any other RIPng options on this RIPng header
+Set the RIPng request header and add a full-table request entry
 </DL>
-<A NAME="lbAM">&nbsp;</A>
+<A NAME="lbAO">&nbsp;</A>
 <H3>Arguments for module ntp.so:</H3>
 
 <DL COMPACT>
@@ -473,7 +440,7 @@ NTP xmit (transmit) timestamp
 <DT><DD>
 Default: 0.0
 </DL>
-<A NAME="lbAN">&nbsp;</A>
+<A NAME="lbAP">&nbsp;</A>
 <H3>Arguments for module bgp.so:</H3>
 
 <DL COMPACT>
@@ -482,9 +449,9 @@ BGP Marker field (format is &lt;hex byte&gt;:&lt;hex byte&gt;:...)
 <DT><DD>
 Default: FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF
 <DT><B>-bl</B> x<DD>
-Packet length
+BGP message length in bytes
 <DT><DD>
-Default: Correct
+Default: Header and body length
 <DT><B>-bt</B> x<DD>
 Message Type (1 OPEN, 2 UPDATE, 3 NOTIFICATION, 4 KEEPALIVE)
 <DT><DD>
@@ -494,9 +461,7 @@ Open message.  Format is &lt;version&gt;:&lt;AS number&gt;:&lt;Hold time&gt;:&lt
 <DT><DD>
 Default: 4:1:90:127.0.0.1:Correct (Any parameter can be omitted to get the default)
 <DT><B>-boo</B> x<DD>
-Optional OPEN parameter.  Format is &lt;Type&gt;:&lt;Length&gt;:&lt;Value&gt; - value is in hex bytes separated by :s
-<DT><DD>
-Default: None, though length may be omitted to get correct value
+Add an OPEN parameter using type:length:value. Use colon-separated hex bytes for the value and leave length empty to calculate it.
 <DT><B>-bul</B> x<DD>
 Withdrawn routes length
 <DT><DD>
@@ -510,9 +475,7 @@ Attributes length
 <DT><DD>
 Default: Correct
 <DT><B>-bua</B> x<DD>
-Attribute.  Format is &lt;flags&gt;:&lt;type&gt;:&lt;length length (1 or 2):&lt;length&gt;:&lt;data&gt;
-<DT><DD>
-Default: The length fields may be omitted to use the correct value
+Add a path attribute using flags:type:length-width:length:data. Use hex flags and colon-separated hex data bytes. Leave either length field empty for automatic width (1 or 2 bytes) or length.
 <DT><B>-bun</B> x<DD>
 NLRI Prefix.  Format is as for <B>-buw</B>
 <DT><DD>
@@ -522,7 +485,7 @@ Notification.  Format is &lt;code&gt;:&lt;subcode&gt;:&lt;data&gt;
 <DT><DD>
 Default: Data may be omitted for no data
 </DL>
-<A NAME="lbAO">&nbsp;</A>
+<A NAME="lbAQ">&nbsp;</A>
 <H3>Arguments for module ah.so:</H3>
 
 <DL COMPACT>
@@ -535,15 +498,15 @@ AH Sequence Number
 <DT><DD>
 Default: 1
 <DT><B>-ad</B> x<DD>
-AH Authentication Data  Variable length authentication data, can be a user-provided string (in hex, octal, decimal, or raw), zN for N nul (zero) bytes or rN for N random bytes.
+AH authentication data in the byte argument format
 <DT><DD>
-Default: 0
+Default: Empty before padding
 <DT><B>-an</B> x<DD>
-AH Next Header
+AH Next Header by protocol name or number
 <DT><DD>
-Default: Correct
+Default: Protocol of the following header
 <DT><B>-ak</B> x<DD>
-AH Key (string, zN for N nul bytes, or rN for N random bytes)  Not transmitted in the packet, but passed to the authentication module, if any.
+Key bytes passed to the AH authentication module
 <DT><DD>
 Default: none
 <DT><B>-am</B> x<DD>
@@ -551,38 +514,28 @@ AH Authentication Module
 <DT><DD>
 Default: none
 </DL>
-<A NAME="lbAP">&nbsp;</A>
+<A NAME="lbAR">&nbsp;</A>
 <H3>Arguments for module dest.so:</H3>
 
 <DL COMPACT>
 <DT><B>-dn</B> x<DD>
-Option next header
+Next Header by protocol name or number
 <DT><DD>
-Default: Correct
+Default: Protocol of the following header
 <DT><B>-d0</B><DD>
-Option pad 0 (1 byte padding)
+Add a one-byte Pad1 option
 <DT><B>-dp</B> x<DD>
-Option pad N bytes
-<DT><DD>
-Default: 2
+Add a PadN option of 2 to 257 bytes, including type and length
 <DT><B>-dr</B> x<DD>
-Option router alert
-<DT><DD>
-Default: 0
+Add a Router Alert option with a 16-bit value
 <DT><B>-dj</B> x<DD>
-Option jumbo frame length Note: actual production of jumbo frames requires interface support.
-<DT><DD>
-Default: 0
+Add a Jumbo Payload option giving the IPv6 payload size in bytes. Use the Hop-by-Hop header immediately after IPv6 and include its length in the payload size.
 <DT><B>-dh</B> x<DD>
-(Destination) option home address
-<DT><DD>
-Default: ::1
+Add a Home Address option with a literal IPv6 address
 <DT><B>-dt</B> x<DD>
-Option arbitrary t.l.v option The fields are type.length.value. Each field can be specified in the usual way as hex, octal, decimal, literal, zN for N zero bytes or rN for N random bytes.
-<DT><DD>
-Default: 0.0.0
+Add a custom option using type.length.value. Type and length are integers from 0 to 255. The decoded value is padded with zeros or truncated to length.
 </DL>
-<A NAME="lbAQ">&nbsp;</A>
+<A NAME="lbAS">&nbsp;</A>
 <H3>Arguments for module esp.so:</H3>
 
 <DL COMPACT>
@@ -599,19 +552,19 @@ ESP Padding Length
 <DT><DD>
 Default: Minimum needed for alignment
 <DT><B>-en</B> x<DD>
-ESP Next Header
+ESP Next Header by protocol name or number
 <DT><DD>
-Default: Correct
+Default: Protocol of the following header
 <DT><B>-ei</B> x<DD>
-ESP IV (string, zN for N nul bytes, or rN for N random bytes)
+ESP initialization vector in the byte argument format
 <DT><DD>
 Default: None
 <DT><B>-eI</B> x<DD>
-ESP ICV (string, zN for N nul bytes, or rN for N random bytes)
+ESP integrity check value in the byte argument format
 <DT><DD>
 Default: None
 <DT><B>-ek</B> x<DD>
-ESP Key (string, zN for N nul bytes, or rN for N random bytes)  Not transmitted in the packet, but passed to the cryptographic module(s), if any.
+Key bytes passed to the selected ESP crypto modules
 <DT><DD>
 Default: none
 <DT><B>-ea</B> x<DD>
@@ -623,7 +576,7 @@ ESP cryptographic (encryption/privacy) module
 <DT><DD>
 Default: none
 </DL>
-<A NAME="lbAR">&nbsp;</A>
+<A NAME="lbAT">&nbsp;</A>
 <H3>Arguments for module frag.so:</H3>
 
 <DL COMPACT>
@@ -648,7 +601,7 @@ Fragment identification
 <DT><DD>
 Default: 0
 </DL>
-<A NAME="lbAS">&nbsp;</A>
+<A NAME="lbAU">&nbsp;</A>
 <H3>Arguments for module gre.so:</H3>
 
 <DL COMPACT>
@@ -681,46 +634,36 @@ GRE version number
 <DT><DD>
 Default: 0
 <DT><B>-gp</B> x<DD>
-GRE encapsulated protocol
+GRE payload EtherType. Supply it for a non-IP payload.
 <DT><DD>
-Default: Correct (if known, IPv4 and IPv6 only)
+Default: EtherType of the immediately following IPv4 or IPv6 header
 <DT><B>-go</B> x<DD>
 GRE offset
 <DT><DD>
 Default: none
 </DL>
-<A NAME="lbAT">&nbsp;</A>
+<A NAME="lbAV">&nbsp;</A>
 <H3>Arguments for module hop.so:</H3>
 
 <DL COMPACT>
 <DT><B>-Hn</B> x<DD>
-Option next header
+Next Header by protocol name or number
 <DT><DD>
-Default: Correct
+Default: Protocol of the following header
 <DT><B>-H0</B><DD>
-Option pad 0 (1 byte padding)
+Add a one-byte Pad1 option
 <DT><B>-Hp</B> x<DD>
-Option pad N bytes
-<DT><DD>
-Default: 2
+Add a PadN option of 2 to 257 bytes, including type and length
 <DT><B>-Hr</B> x<DD>
-Option router alert
-<DT><DD>
-Default: 0
+Add a Router Alert option with a 16-bit value
 <DT><B>-Hj</B> x<DD>
-Option jumbo frame length Note: actual production of jumbo frames requires interface support.
-<DT><DD>
-Default: 0
+Add a Jumbo Payload option giving the IPv6 payload size in bytes. Use the Hop-by-Hop header immediately after IPv6 and include its length in the payload size.
 <DT><B>-Hh</B> x<DD>
-(Destination) option home address
-<DT><DD>
-Default: ::1
+Add a Home Address option with a literal IPv6 address
 <DT><B>-Ht</B> x<DD>
-Option arbitrary t.l.v option The fields are type.length.value. Each field can be specified in the usual way as hex, octal, decimal, literal, zN for N zero bytes or rN for N random bytes.
-<DT><DD>
-Default: 0.0.0
+Add a custom option using type.length.value. Type and length are integers from 0 to 255. The decoded value is padded with zeros or truncated to length.
 </DL>
-<A NAME="lbAU">&nbsp;</A>
+<A NAME="lbAW">&nbsp;</A>
 <H3>Arguments for module route.so:</H3>
 
 <DL COMPACT>
@@ -745,7 +688,7 @@ Routing list of addresses (comma separated)
 <DT><DD>
 Default: none
 </DL>
-<A NAME="lbAV">&nbsp;</A>
+<A NAME="lbAX">&nbsp;</A>
 <H3>Arguments for module sctp.so:</H3>
 
 <DL COMPACT>
@@ -754,27 +697,21 @@ SCTP source port
 <DT><DD>
 Default: 0
 <DT><B>-sd</B> x<DD>
-SCTP dest port
+SCTP destination port
 <DT><DD>
 Default: 0
 <DT><B>-sv</B> x<DD>
-SCTP vtag
+SCTP verification tag as four bytes (for example, 0x00000001)
 <DT><DD>
-Default: 0 (if init chunk) 1 (if other); may be specified as number, string, or rN for N (should be 4) random bytes
+Default: 0 with an INIT chunk or no chunks, 1 with another chunk type
 <DT><B>-sc</B> x<DD>
 SCTP CRC checksum
 <DT><DD>
 Default: Correct
 <DT><B>-sT</B> x<DD>
-SCTP chunk type
+Start an SCTP chunk of the given type. Subsequent chunk fields apply to that chunk.
 <DT><DD>
-Default: 0 (i.e., a data chunk)
-</DL>
-<P>
-
-Note: multiple chunks may be included. Each chunk type begins a new
-chunk; subsequent chunk-related fields are applied to that chunk.
-<DL COMPACT>
+Default: Type 0 when chunk fields imply a new chunk
 <DT><B>-sF</B> x<DD>
 SCTP chunk flags
 <DT><DD>
@@ -784,22 +721,13 @@ SCTP chunk length
 <DT><DD>
 Default: Correct
 <DT><B>-sD</B> x<DD>
-SCTP chunk data (hex, octal, decimal, literal, zN for N zero bytes or rN for N random bytes).
+SCTP chunk data in the byte argument format
 <DT><DD>
-Default: 0
+Default: Empty
 <DT><B>-sI</B> x<DD>
-SCTP INIT chunk
+Start an SCTP INIT chunk. Supply dot-separated fields for the initiate tag, receiver window credit, outbound streams, inbound streams and initial TSN. Omitted trailing fields use their defaults.
 <DT><DD>
 Default: 1.0x1000.1.1.1
-</DL>
-<P>
-
-Creates a complete INIT chunk with the specified initiate tag, receiver
-window credit, number of outbound and inbound streams, and initial TSN,
-in that order. Each field may be specified as number, string, or rN for N
-(should be 2 or 4) random bytes. Other variable parameters may be appended
-to this chunk.
-<DL COMPACT>
 <DT><B>-s4</B> x<DD>
 SCTP IPv4 address TLV
 <DT><DD>
@@ -833,7 +761,7 @@ SCTP adaptation layer indication parameter
 <DT><DD>
 Default: none
 </DL>
-<A NAME="lbAW">&nbsp;</A>
+<A NAME="lbAY">&nbsp;</A>
 <H3>Arguments for module wesp.so:</H3>
 
 <DL COMPACT>
@@ -846,59 +774,88 @@ WESP Encrypted Payload flag
 <DT><DD>
 Default: 0
 <DT><B>-wp</B> x<DD>
-WESP Padded flag (also adds 4 bytes padding)
+WESP Padded flag (0 omits padding, 1 adds four bytes)
 <DT><DD>
-Default: Correct for enclosing IP alignment
+Default: Based on enclosing IP alignment
 <DT><B>-wr</B> x<DD>
 WESP Reserved field
 <DT><DD>
 Default: 0
 <DT><B>-wh</B> x<DD>
-WESP Header Length
+WESP header length in bytes
 <DT><DD>
-Default: Correct
+Default: Offset to the ESP payload, or 0 when encrypted
 <DT><B>-wt</B> x<DD>
-WESP Trailer Length
+WESP trailer length in bytes
 <DT><DD>
-Default: Correct
+Default: ESP integrity check value length, or 0 when encrypted
 <DT><B>-wn</B> x<DD>
-WESP Next Header
+WESP Next Header by protocol name or number
 <DT><DD>
-Default: Correct
-<P>
+Default: ESP trailer value when present and unencrypted, 0 otherwise
 </DL>
+<A NAME="lbAZ">&nbsp;</A>
+<H2>EXAMPLES</H2>
+
+Build an IPv4 UDP packet and write the bytes to a file.
+<DL COMPACT>
+<DT><DD>
+<TT>$ sendip -D -p ipv4 -p udp -ud 5000 -d hello 127.0.0.1 &gt; packet.bin</TT>
+</DL>
+<P>
+
+Show the options for an IPv6 header and its ICMP module.
+<DL COMPACT>
+<DT><DD>
+<TT>$ sendip -h -p ipv6 -p icmp</TT>
+</DL>
+<A NAME="lbBA">&nbsp;</A>
+<H2>SEE ALSO</H2>
+
+In the SendIP source tree,
+<B>README.md</B>
+
+covers building, installation and packet examples.
+<B>README.mec</B>
+
+describes the protocol and crypto module interfaces.
+<P>
 
 <HR>
 <A NAME="index">&nbsp;</A><H2>Index</H2>
 <DL>
 <DT><A HREF="#lbAB">NAME</A><DD>
 <DT><A HREF="#lbAC">SYNOPSIS</A><DD>
-<DT><A HREF="#lbAD">OPTIONS</A><DD>
+<DT><A HREF="#lbAD">DESCRIPTION</A><DD>
+<DT><A HREF="#lbAE">OPTIONS</A><DD>
 <DL>
-<DT><A HREF="#lbAE">Modules available at compile time:</A><DD>
-<DT><A HREF="#lbAF">Arguments for module ipv4.so:</A><DD>
-<DT><A HREF="#lbAG">Arguments for module ipv6.so:</A><DD>
-<DT><A HREF="#lbAH">Arguments for module icmp.so:</A><DD>
-<DT><A HREF="#lbAI">Arguments for module tcp.so:</A><DD>
-<DT><A HREF="#lbAJ">Arguments for module udp.so:</A><DD>
-<DT><A HREF="#lbAK">Arguments for module rip.so:</A><DD>
-<DT><A HREF="#lbAL">Arguments for module ripng.so:</A><DD>
-<DT><A HREF="#lbAM">Arguments for module ntp.so:</A><DD>
-<DT><A HREF="#lbAN">Arguments for module bgp.so:</A><DD>
-<DT><A HREF="#lbAO">Arguments for module ah.so:</A><DD>
-<DT><A HREF="#lbAP">Arguments for module dest.so:</A><DD>
-<DT><A HREF="#lbAQ">Arguments for module esp.so:</A><DD>
-<DT><A HREF="#lbAR">Arguments for module frag.so:</A><DD>
-<DT><A HREF="#lbAS">Arguments for module gre.so:</A><DD>
-<DT><A HREF="#lbAT">Arguments for module hop.so:</A><DD>
-<DT><A HREF="#lbAU">Arguments for module route.so:</A><DD>
-<DT><A HREF="#lbAV">Arguments for module sctp.so:</A><DD>
-<DT><A HREF="#lbAW">Arguments for module wesp.so:</A><DD>
+<DT><A HREF="#lbAF">Byte arguments:</A><DD>
+<DT><A HREF="#lbAG">Protocol modules in the default build:</A><DD>
+<DT><A HREF="#lbAH">Arguments for module ipv4.so:</A><DD>
+<DT><A HREF="#lbAI">Arguments for module ipv6.so:</A><DD>
+<DT><A HREF="#lbAJ">Arguments for module icmp.so:</A><DD>
+<DT><A HREF="#lbAK">Arguments for module tcp.so:</A><DD>
+<DT><A HREF="#lbAL">Arguments for module udp.so:</A><DD>
+<DT><A HREF="#lbAM">Arguments for module rip.so:</A><DD>
+<DT><A HREF="#lbAN">Arguments for module ripng.so:</A><DD>
+<DT><A HREF="#lbAO">Arguments for module ntp.so:</A><DD>
+<DT><A HREF="#lbAP">Arguments for module bgp.so:</A><DD>
+<DT><A HREF="#lbAQ">Arguments for module ah.so:</A><DD>
+<DT><A HREF="#lbAR">Arguments for module dest.so:</A><DD>
+<DT><A HREF="#lbAS">Arguments for module esp.so:</A><DD>
+<DT><A HREF="#lbAT">Arguments for module frag.so:</A><DD>
+<DT><A HREF="#lbAU">Arguments for module gre.so:</A><DD>
+<DT><A HREF="#lbAV">Arguments for module hop.so:</A><DD>
+<DT><A HREF="#lbAW">Arguments for module route.so:</A><DD>
+<DT><A HREF="#lbAX">Arguments for module sctp.so:</A><DD>
+<DT><A HREF="#lbAY">Arguments for module wesp.so:</A><DD>
 </DL>
+<DT><A HREF="#lbAZ">EXAMPLES</A><DD>
+<DT><A HREF="#lbBA">SEE ALSO</A><DD>
 </DL>
 <HR>
 This document was created by
-<A HREF="/cgi-bin/man/man2html">man2html</A>,
+man2html,
 using the manual pages.<BR>
 </BODY>
 </HTML>

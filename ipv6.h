@@ -50,15 +50,16 @@ typedef struct SENDIP_PACKED {
 /* Options
  */
 sendip_option ipv6_opts[] = {
-	{"f",1,"IPv6 flow ID","0"},
+	{"f",1,"IPv6 flow label","0"},
 	{"t",1,"IPv6 traffic class","0"},	/* also in flow label*/
-	{"v",1,"IP version (you probably don't want to change this)","6"},
+	{"v",1,"IPv6 version field","6"},
 	{"p",1,"IPv6 priority","0"},
-	{"l",1,"IPv6 payload length","Correct"},
+	{"l",1,"IPv6 payload length in bytes","Calculated payload length, or 0 for a jumbogram"},
 	{"h",1,"IPv6 hop limit","32"},
-	{"n",1,"IPv6 next header","Correct"},
-	{"s",1,"IPv6 source address","::1"},
-	{"d",1,"IPv6 destination address","Correct"}
+	{"n",1,"IPv6 Next Header by protocol name or number","Protocol of the following header"},
+	{"s",1,"IPv6 source address (literal)","::1"},
+	{"d",1,"IPv6 destination address (literal)",
+	 "Positional host or ::1 for the outer header, :: for inner headers"}
 };
 
 #endif  /* _SENDIP_IPV6_H */

@@ -24,8 +24,8 @@ typedef struct SENDIP_PACKED {
 sendip_option udp_opts[] = {
 	{"s",1,"UDP source port","0"},
 	{"d",1,"UDP destination port","0"},
-	{"l",1,"UDP packet length","Correct"},
-	{"c",1,"UDP checksum","Correct"}
+	{"l",1,"UDP datagram length in bytes","Header and payload length, or 0 for a UDP jumbogram"},
+	{"c",1,"UDP checksum","Calculated from the datagram and IP pseudo-header"}
 };
 
 #endif  /* _SENDIP_UDP_H */

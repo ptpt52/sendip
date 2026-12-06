@@ -66,20 +66,18 @@ struct ipv6_hopopt {
 /* Options
  */
 sendip_option hop_opts[] = {
-	{"n",1,"Option next header","Correct"},
-	{"0",0,"Option pad 0 (1 byte padding)",NULL},
-	{"p",1,"Option pad N bytes","2"},
-	{"r",1,"Option router alert","0"},
-	{	"j",1,"Option jumbo frame length"
-		" Note: actual production of jumbo frames requires interface support.",
-		"0"
+	{"n",1,"Next Header by protocol name or number","Protocol of the following header"},
+	{"0",0,"Add a one-byte Pad1 option",NULL},
+	{"p",1,"Add a PadN option of 2 to 257 bytes, including type and length",NULL},
+	{"r",1,"Add a Router Alert option with a 16-bit value",NULL},
+	{	"j",1,"Add a Jumbo Payload option giving the IPv6 payload size in bytes. "
+		"Use the Hop-by-Hop header immediately after IPv6 and include its length "
+		"in the payload size.",NULL
 	},
-	{"h",1,"(Destination) option home address","::1"},
-	{	"t",1,"Option arbitrary t.l.v option"
-		" The fields are type.length.value. Each field can be specified "
-		"in the usual way as hex, octal, decimal, literal, zN for N zero bytes "
-		"or rN for N random bytes.",
-		"0.0.0"
+	{"h",1,"Add a Home Address option with a literal IPv6 address",NULL},
+	{	"t",1,"Add a custom option using type.length.value. Type and length are "
+		"integers from 0 to 255. The decoded value is padded with zeros or "
+		"truncated to length.",NULL
 	},
 };
 

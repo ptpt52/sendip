@@ -85,7 +85,7 @@ sendip_option bgp_opts[] = {
 	{	"m", TRUE, "BGP Marker field (format is <hex byte>:<hex byte>:...)",
 		"FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF"
 	},
-	{ "l", TRUE, "Packet length", "Correct" },
+	{ "l", TRUE, "BGP message length in bytes", "Header and body length" },
 	{	"t", TRUE, "Message Type (1 OPEN, 2 UPDATE, 3 NOTIFICATION, 4 "
 		"KEEPALIVE)",
 		"Derived from the body, or 4 (KEEPALIVE)"
@@ -95,9 +95,10 @@ sendip_option bgp_opts[] = {
 		"4:1:90:127.0.0.1:Correct (Any parameter can be omitted to get "
 		"the default)"
 	},
-	{	"oo", TRUE, "Optional OPEN parameter.  Format is <Type>:<Length>:"
-		"<Value> - value is in hex bytes separated by :s",
-		"None, though length may be omitted to get correct value"
+	{	"oo", TRUE, "Add an OPEN parameter using type:length:value. "
+		"Use colon-separated hex bytes for the value and leave length empty "
+		"to calculate it.",
+		NULL
 	},
 	{ "ul", TRUE, "Withdrawn routes length", "Correct" },
 	{	"uw", TRUE, "Withdrawn route.  Format is x.x.x.x/n:<bytes "
@@ -105,9 +106,10 @@ sendip_option bgp_opts[] = {
 		"Bytes field may be omitted to use the correct number"
 	},
 	{ "us", TRUE, "Attributes length", "Correct" },
-	{	"ua", TRUE, "Attribute.  Format is <flags>:<type>:"
-		"<length length (1 or 2):<length>:<data>",
-		"The length fields may be omitted to use the correct value"
+	{	"ua", TRUE, "Add a path attribute using flags:type:length-width:length:data. "
+		"Use hex flags and colon-separated hex data bytes. Leave either length "
+		"field empty for automatic width (1 or 2 bytes) or length.",
+		NULL
 	},
 	{ "un", TRUE, "NLRI Prefix.  Format is as for -buw", "As for -buw" },
 	{	"n", TRUE, "Notification.  Format is <code>:<subcode>:<data>",

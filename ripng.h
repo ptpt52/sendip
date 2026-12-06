@@ -33,8 +33,12 @@ sendip_option rip_opts[] = {
 	{"v",1,"RIPng version","1"},
 	{"c",1,"RIPng command (1=request, 2=response)","1"},
 	{"r",1,"RIPng reserved field (should be 0)","0"},
-	{"e",1,"Add a RIPng entry.  Format is: Address/route tag/prefix length/metric","::/0/128/1, any option my be left out to use the default"},
-	{"d",0,"RIPng default request - get router's entire routing table; do not use any other RIPng options on this RIPng header",NULL}
+	{
+		"e",1,"Add a RIPng entry using address/tag/prefix-length/metric. "
+		"Keep all separators and leave any field empty to use its default.",
+		"::/0/128/16"
+	},
+	{"d",0,"Set the RIPng request header and add a full-table request entry",NULL}
 };
 
 /* Helpful macros */

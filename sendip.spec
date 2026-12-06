@@ -2,22 +2,22 @@
 %define ver 2.5.mec.3
 %define name sendip
 
-Summary: A command line tool to allow sending arbitrary IP packets
+Summary: Command-line tool for assembling and sending IP packets
 Name: %name
 Version: %ver
 Release: 1
 License: GPL
 Group: Applications/Internet
 Source: http://www.earth.li/projectpurple/files/sendip-%{source_version}.tar.gz
-URL: http://www.earth.li/projectpurple/progs/sendip.html
+URL: https://github.com/ptpt52/sendip
 Vendor: Project Purple <projectpurple@earth.li>
 Packager: Mike Ricketts <mike@earth.li>
 
 %description
-A command line tool to send arbitrary IP packets. It has a large number of
-command line options to specify the content of every header of a NTP, BGP,
-RIP, RIPng, TCP, UDP, ICMP, or raw IPv4 or IPv6 packet.  It also allows any 
-data to be added to the packet.
+SendIP assembles IPv4 and IPv6 packets from loadable modules and a payload.
+Modules provide options for individual header fields, including transport,
+routing, IPv6 extension and IPsec fields. SendIP can transmit packets
+through a raw socket or dump them for offline inspection.
 
 %changelog
 * Tue Dec  3 2002 Mike Ricketts <mike@earth.li>
@@ -85,7 +85,7 @@ make BINDIR="%{_bindir}" MANDIR="%{_mandir}/man1" LIBDIR="%{_libdir}/sendip" \
 
 %files
 %defattr(-,root,root)
-%doc VERSION README CHANGES LICENSE TODO
+%doc VERSION README README.md README.mec CHANGES LICENSE TODO
 %doc %{_mandir}/man1/sendip.1*
 %attr(755,root,root) %{_bindir}/sendip
 %attr(755,root,root) %{_libdir}/sendip/*.so

@@ -74,7 +74,8 @@ sendip_option gre_opts[] = {
 	{"S",0,"GRE strict source routing flag on",NULL},
 	{"e",1,"GRE recursion encapsulation limit","0"},
 	{"v",1,"GRE version number","0"},
-	{"p",1,"GRE encapsulated protocol","Correct (if known, IPv4 and IPv6 only)"},
+	{"p",1,"GRE payload EtherType. Supply it for a non-IP payload.",
+	 "EtherType of the immediately following IPv4 or IPv6 header"},
 	{"o",1,"GRE offset","none"},
 };
 

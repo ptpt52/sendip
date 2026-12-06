@@ -55,11 +55,11 @@ typedef struct SENDIP_PACKED ip_wesp_phdr {
 sendip_option wesp_opts[] = {
 	{"v",1,"WESP Version","0"},
 	{"e",1,"WESP Encrypted Payload flag","0"},
-	{"p",1,"WESP Padded flag (also adds 4 bytes padding)","Correct for enclosing IP alignment"},
+	{"p",1,"WESP Padded flag (0 omits padding, 1 adds four bytes)","Based on enclosing IP alignment"},
 	{"r",1,"WESP Reserved field","0"},
-	{"h",1,"WESP Header Length","Correct"},
-	{"t",1,"WESP Trailer Length","Correct"},
-	{"n",1,"WESP Next Header","Correct"},
+	{"h",1,"WESP header length in bytes","Offset to the ESP payload, or 0 when encrypted"},
+	{"t",1,"WESP trailer length in bytes","ESP integrity check value length, or 0 when encrypted"},
+	{"n",1,"WESP Next Header by protocol name or number","ESP trailer value when present and unencrypted, 0 otherwise"},
 };
 
 #endif  /* _SENDIP_WESP_H */

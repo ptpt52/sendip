@@ -1,67 +1,133 @@
-Additions made:
+SendIP module development
+=========================
 
-1. Header types
+The MEC additions introduced separate protocol and crypto modules, repeated
+headers and packet loops. The public protocol interface is in
+sendip_module.h and the crypto interface is in mec/crypto_module.h.
+README.md documents loading modules and selecting their options from the
+command line.
 
-   AH - IPv4 or v6, with support for external authentication modules
-   	(demo xorauth "authentication" module included)
-   ESP - IPv4 or v6, with support for external auth and crypto modules
-   	(demo xorauth "authentication" and xorcrypto "encryption"
-	modules included)
-   Wrapped ESP (WESP) - IPv4 or v6 (provisional)
-   option headers (hop-by-hop or destination) - IPv6
-	pad0
-	padN
-	router alert
-	jumbo
-	home address
-	(arbitrary)
-   fragment - IPv6
-   GRE tunnel - IPv4 or v6
-   routing - types 0, 1, 2
-   SCTP - with some chunk/parameter support
+Building and loading modules
+----------------------------
 
-2. Helper functions
+The root Makefile lists the base protocol modules. mec/modules.mk lists the
+additional protocol and crypto modules. Build them together with GNU Make,
+or select a MEC module by name from its subdirectory.
 
-   random data and address generation
-   protocol name/number conversion
-   forward/back header lookup
-   CRC32 calculation
-   "standard" string, integer, and IPv4 address parameter functions
-   (TODO: similar IPv6 address parameter function)
+    make
+    make -C mec hop.so
+    ./sendip -h -p ./mec/hop
+    make check
 
-Changes in existing modules:
+The rules build hop.so and dest.so from mec/hop.c with different preprocessor
+defines. A protocol module lives in a shared library and can use the helpers
+in libsendipaux.a. test/loop_module.c is a small loadable example that
+exercises option callbacks across iterations. After make check, inspect it
+with ./sendip -h -p ./test/loop_module. Add a new bundled module to the
+appropriate Makefile list and update the module inventory in the help.
 
-1. Kept inner header type info available for outer headers which need it
-(for, e.g., determining next header value).
+Protocol entry points
+---------------------
 
-2. Changed inner header code which looks at outer headers so that it
-can find the proper outer header even when there are other headers
-intervening.
+Required exports are initialize, do_opt, finalize, num_opts, get_opts and
+get_optchar. The metadata describes the option prefix, such as 'u' for UDP,
+and each option's suffix, argument requirement, help description and
+optional default. SendIP combines the prefix and suffix into the option
+name, such as "ud" for "-ud". Repeated options with the same name must
+agree on whether they take an argument. Use a nonempty suffix and reserve
+'=' for separating an option from its value.
 
-3. Allowed multiple invocation of the same header type, to allow for
-things like ipip tunnels. To get this to work properly, I changed the
-argument processing to first attempt to apply arguments to the most
-recently invoked header module.
+Optional exports include set_addr, do_pad, do_pad_ip, destroy and
+randomize_arg. Consult sendip_module.h for callback signatures. A module
+with do_pad exports bool do_pad(sendip_data *pack).
 
-4. Allowed header modules to trim (but not increase) the total packet
-size in packet finalization. This is to support ESP, which needs to
-pad out its trailer for alignment; we have it preallocate extra space,
-and then trim back to the minimum required for proper alignment during
-finalization.
+Packet construction and ownership
+---------------------------------
 
-5. Added outer looping ability, so one invocation can produce a stream
-of packets. Each iteration rebuilds the packet, including random defaults,
-timestamps, and file-backed fields.
+1. SendIP calls initialize for each selected module instance on every
+   iteration. Return a heap-allocated sendip_data with the current
+   header bytes in separately allocated data, and alloc_len set to the
+   byte count. Return NULL after cleaning up any partial allocation
+   when initialization fails. Keep per-packet module state in private.
 
-6. Expanded and made more uniform parameter handling. Most parameters
-can now be specified either literally, as a random (rXX) value, or
-be taken from a file (ffilename).
+2. SendIP calls do_opt for options in their command-line order. The option
+   name and any argument are writable and stay valid through destroy.
+   An option declared without an argument receives NULL as its value.
+   A raw argument of "r" is converted to decimal before do_opt runs.
+   Export randomize_arg to constrain that generated value when the field
+   has a tighter range. Explicit values follow normal module validation.
 
-7. IPv4 addresses can be expressed with CIDR notation, e.g., 1.2.3.0/26,
-which is interpreted as meaning a random address within that subnet,
-in this case, one from 1.2.3.1 to 1.2.3.62. (1.2.3.0 and the broadcast
-address 1.2.3.63 are excluded.)
+3. The outermost module can supply set_addr to resolve or write the
+   destination. SendIP then calls do_pad followed by do_pad_ip for each
+   module, where present. The outer_ip argument identifies the closest
+   IPv4 or IPv6 module at or before that header, or zero before either
+   type appears. Reserve or resize header space during these stages.
 
-8. Added timestamp arguments. This is intended for packet payloads;
-tN writes (in host byte order) the current time, as specified by
-the struct timeval returned by gettimeofday(). There's a 
+4. SendIP copies each module header into a contiguous packet buffer and
+   releases the individual allocations. finalize callbacks run from
+   innermost to outermost. The hdrs string and headers array list the
+   selected modules in their original order. The current module is at
+   index. The data argument describes the bytes immediately following its
+   header, including already finalized inner layers.
+
+5. A finalizer can write to its header and shrink the combined header and
+   following data. Keep pack->data at its assembled offset, keep lengths
+   nonnegative, and update data->data to point immediately after the
+   updated header. If bytes move, update the descriptor and keep the
+   combined extent within its original capacity. Leave the unfinalized
+   outer headers in place. When an inner finalizer has moved bytes, use
+   data for the current inner byte range. ESP and WESP use this layout
+   contract to place their trailers or adjust padding.
+
+6. SendIP calls destroy when releasing module state, including after an
+   option, padding or finalization error. Use it to free private state and
+   resources managed by the module. SendIP owns pack and its data buffer
+   and keeps them alive until destroy returns.
+
+Returning false from a callback that returns bool stops the current
+operation and triggers cleanup. Use usage_error or standard error for
+module diagnostics. Keep state per instance so the same module can
+appear more than once in a packet.
+
+Wire format and helpers
+-----------------------
+
+Finalized headers can start at any byte offset. Use the supplied packed
+wire structures or byte-wise copies for multibyte fields. Write network
+byte order for wire fields and compute checksums over the actual header
+and payload lengths. csumv accepts byte blocks and a lengths array with
+a zero terminator.
+
+Use integerargument_checked or hostintegerargument_checked for numeric
+options and ipv4argument_checked for IPv4 address options. They distinguish
+a parse or file error from valid zero or broadcast values and leave the
+destination unchanged on failure. Copy data returned by stringargument
+when it must survive another helper call.
+
+Use outer_header and inner_header to locate neighboring protocol types.
+header_type_at selects ICMP or ICMPv6 using the nearest enclosing IP
+header. The IPv6 pseudo-header helper handles the final destination of
+supported routing headers and the source from a Home Address option.
+Keep explicit header-field overrides when filling in calculated defaults.
+
+Crypto modules and compatibility
+--------------------------------
+
+Select an AH authentication module with -am, an ESP encryption module with
+-ec, or an ESP authentication module with -ea. These options use the same
+library path rules as -p. Inspect the options from the source tree.
+
+    ./sendip -h -p ./mec/ah -p ./mec/esp
+
+A crypto module exports cryptomod and can optionally export cryptoinit.
+cryptoinit can resize or replace the AH or ESP private state while keeping
+the protocol's layout valid. The enclosing protocol module owns the
+crypto handles. cryptomod receives that private state and the packet
+descriptors during finalization. ESP calls the encryption module before
+the authentication module. The bundled xorauth and xorcrypto modules are
+demonstrations of the extension interface.
+
+SendIP and its modules use bool from stdbool.h. Rebuild the executable
+and all modules together when upgrading from the older typedef-int ABI.
+Rebuild external crypto modules against the matching AH and ESP headers,
+including their per-instance crypto pointers.

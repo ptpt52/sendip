@@ -1,19 +1,23 @@
-MAIN: Try using PF_PACKET (so ip works with wrong checksums)
+SendIP maintenance notes
+========================
 
-ipv4.c: __FreeBSD hack needed on solaris too?
-ipv4.h: __FreeBSD hack needed for fragment offset
-	- @@ added an attempt at this
-rip.c: handling of -re is sick
-ripng.c: handling of -re is sick, check conformance to spec
+README.md describes the current build and command-line behavior.
+README.mec describes the protocol and crypto module interfaces, and
+test/README.mec records the available checks.
 
-ALL
-- DNS
-- RSVP (satish  chandodi <chandodi_satish@rediffmail.com>)
-- OSPF and OSPF6 (armite <armite@163.com>)
-- ARP (suggested by Christian Schmid <webmaster@shop-services.de>)
-- IPX (if I can find the spec)
-- bugfixes
-- ncurses and/or X interface
-- allow comments in packet data files
-- script to automatically frag packets (John Deatherage <Jdeatherage@CQOS.COM>)
-- XML data files? (Antti Tuominen <ajtuomin@tml.hut.fi>)
+Areas for further coverage
+
+* Extend offline byte-level tests to more protocol options, especially
+  defaults and explicit overrides in nested headers.
+* Exercise live raw-socket behavior on additional systems. The kernel can
+  change outer IP fields during transmission, so compare captures with
+  SendIP's dump output.
+
+Historical feature ideas
+
+* Additional modules for DNS, RSVP, OSPF/OSPFv6, ARP and IPX.
+* A terminal or graphical interface.
+* Comments in file-driven argument lists.
+* A packet fragmentation helper and structured packet input.
+* A link-layer send path for tests that require control over the Ethernet
+  frame or outer IPv4 fields rewritten by the kernel.

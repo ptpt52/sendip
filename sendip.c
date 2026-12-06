@@ -475,66 +475,50 @@ static sendip_module *find_option_module(sendip_module *current, const char *nam
 static void print_usage(void) {
 	sendip_module *mod;
 	int i;
-	fprintf(stderr, "Usage: %s [-v] [-D] [-l loopcount] [-T time] [-d data] [-h] [-f datafile] [-p module] [module options] [hostname]\n",progname);
-	fprintf(stderr, " -d data\tadd this data as a string to the end of the packet\n");
-	fprintf(stderr, " -f datafile\tread packet data from file\n");
-	fprintf(stderr, " -h\t\thelp (this message)\n");
-	fprintf(stderr, " -l loopcount\trun loopcount times (0 means indefinitely)\n");
-	fprintf(stderr, " -p module\tload the specified module (see below)\n");
-	fprintf(stderr, " -T time\twait time seconds between each loop run (0 means as fast as possible)\n");
-	fprintf(stderr, " -v\t\tbe verbose\n");
-	fprintf(stderr, " -D\t\tdump packet(s) to stdout but don't send\n");
-
-	fprintf(stderr, "\n\nPacket data, and argument values for many header fields, may\n");
-	fprintf(stderr, "specified as\n");
-	fprintf(stderr, " rN\tto generate N random(ish) data bytes;\n");
-	fprintf(stderr, " zN\tto generate N nul (zero) data bytes;\n");
-	fprintf(stderr, " tN\tto take N bytes of a native timeval timestamp, padded with zeros as needed;\n");
-	fprintf(stderr, " fF\tto read values from file F;\n");
-	fprintf(stderr, " 0x or 0X\tfollowed by hex digits;\n");
-	fprintf(stderr, " 0\tfollowed by octal digits;\n");
-	fprintf(stderr, " 1-9\tfollowed by decimal number for decimal digits;\n");
-	fprintf(stderr, "Any other stream of bytes is taken literally.\n");
-	fprintf(stderr, "\nIPv4 addresses may be specified by the methods above,\n");
-	fprintf(stderr, "or by CIDR-style notation to indicate a random host address\n");
-	fprintf(stderr, "within a subnet.\n");
-
-	fprintf(stderr, "\nFor example, the arguments\n\t-p ipv4 -is 10.1.1.0/24 -p udp -us r2\n");
-	fprintf(stderr, "generate a random 10.1.1.xx source address and random udp source port.\n\n");
-
-	fprintf(stderr, "sendip may be run repeatedly by using the -l (loop) argument.\n");
-	fprintf(stderr, "Each iteration rebuilds the packet. Random values, timestamps, file-backed\n");
-	fprintf(stderr, "fields and random defaults can vary between packets.\n");
-	fprintf(stderr, "When looping, sendip will send packets as quickly as possible\n");
-	fprintf(stderr, "unless a time delay (-T) argument is specified.\n");
-	fprintf(stderr, "\nFile arguments are read line by line, with the contents of\n");
-	fprintf(stderr, "the line then substituted for the corresponding argument.\n");
-	fprintf(stderr, "For example, assume the file F contains the four lines:\n");
-	fprintf(stderr, "\n\t10.1.1.1\n");
-	fprintf(stderr, "\n\t1000\n");
-	fprintf(stderr, "\n\t10.1.1.2\n");
-	fprintf(stderr, "\n\t2000\n");
-	fprintf(stderr, "\nThen the arguments\n\n\t-l 2 -p ipv4 -id fF -p udp -ud fF\n");
-	fprintf(stderr, "\nwould produce two UDP packets, one to 10.1.1.1:1000 and\n");
-	fprintf(stderr, "one to 10.1.1.2:2000\n");
-	fprintf(stderr, "When the lines in the file are exhausted, it is rewound\n");
-	fprintf(stderr, "and read from the beginning again.\n");
-
-	fprintf(stderr, "\n\nModules are loaded in the order the -p option appears.  The headers from\n");
-	fprintf(stderr, "each module are put immediately inside the headers from the previous module in\n");
-	fprintf(stderr, "the final packet.  For example, to embed bgp inside tcp inside ipv4, do\n");
-	fprintf(stderr, "sendip -p ipv4 -p tcp -p bgp ....\n");
-
-	fprintf(stderr, "\n\nModules may be repeated to create multiple instances of a given header\n");
-	fprintf(stderr, "type. For example, to create an ipip tunneled packet (ipv4 inside ipv4), do\n");
-	fprintf(stderr, "sendip -p ipv4 <outer header arguments> -p ipv4 <inner header arguments> ....\n");
-	fprintf(stderr, "In the case of repeated modules, arguments are applied to the closest matching\n");
-	fprintf(stderr, "module in the command line.\n");
-
-
-	fprintf(stderr, "\n\nModules available at compile time:\n");
-	fprintf(stderr, "\tipv4 ipv6 icmp tcp udp bgp rip ripng ntp\n");
-	fprintf(stderr, "\tah dest esp frag gre hop route sctp wesp.\n\n");
+	fprintf(stderr,
+	        "Usage: %s [-D] [-h] [-v] [-l count] [-T seconds] [-d data | -f file]"
+	        " [-p module] [module options] [hostname]\n\n", progname);
+	fputs("Description:\n"
+	      "SendIP assembles IPv4 and IPv6 packets from protocol modules. List\n"
+	      "modules from outermost to innermost, starting with ipv4 or ipv6.\n"
+	      "A module name can be a short name or a path to a shared library.\n\n"
+	      "A positional hostname supplies the raw-socket destination and the\n"
+	      "default outer IP destination. Sending requires raw-socket privileges.\n"
+	      "Use -id or -6d to specify the destination written into the IP header.\n"
+	      "Omit the hostname to dump bytes with the default loopback destination.\n"
+	      "IP source addresses also default to loopback.\n\n"
+	      "Options:\n"
+	      " -D\t\twrite raw packet bytes to standard output\n"
+	      " -h\t\tshow this help and options for selected modules on standard error\n"
+	      " -v\t\tshow module activity and, in send mode, packet bytes on standard error\n"
+	      " -l count\tgenerate count packets (default 1, 0 runs indefinitely)\n"
+	      " -T seconds\twait this many whole seconds between packets (default 0)\n"
+	      " -d data\tdecode and append data on each iteration\n"
+	      " -f file\tread raw payload bytes to EOF once and reuse them on each iteration\n"
+	      " -p module\tadd a protocol module (repeat to add more headers)\n\n"
+	      "Choose one payload option, -d or -f. Each iteration rebuilds the\n"
+	      "packet, so random values, timestamps and file-backed fields can vary.\n\n"
+	      "Without protocol modules, -D dumps the payload bytes alone.\n\n"
+	      "Byte arguments:\n"
+	      " rN\t\tN pseudorandom bytes\n"
+	      " zN\t\tN zero bytes\n"
+	      " tN\t\tN bytes from a native timeval timestamp, padded with zeros as needed\n"
+	      " 0x or 0X\thexadecimal pairs, one pair per byte\n"
+	      " 0\t\tthree-digit octal byte groups after the leading zero\n"
+	      " fF\t\tthe next line from text file F\n\n"
+	      "The byte generators accept lengths up to 8192. Other strings are\n"
+	      "taken literally. Numeric fields often accept decimal, octal, hex\n"
+	      "and generated values. IPv4 addresses also accept CIDR notation for\n"
+	      "a random address in a prefix.\n\n"
+	      "Text files used as fF inputs are cached, read in command-line order\n"
+	      "and restarted after the last line. References to the same filename\n"
+	      "share a position. The consuming option decodes each substituted line.\n\n"
+	      "Module options apply to the most recent preceding module that accepts\n"
+	      "them, or to the first matching module that follows them. Place each\n"
+	      "repeated module's options after its own -p.\n\n"
+	      "Protocol modules in the default build:\n"
+	      "\tipv4 ipv6 icmp tcp udp rip ripng ntp bgp\n"
+	      "\tah dest esp frag gre hop route sctp wesp\n", stderr);
 	for(mod=first; mod!=NULL; mod=mod->next) {
 		char *shortname = strrchr(mod->name, '/');
 
@@ -550,6 +534,11 @@ static void print_usage(void) {
 		}
 	}
 
+	fputs("\nExamples:\n"
+	      "Build an IPv4 UDP packet and write the bytes to a file.\n\n"
+	      "  $ sendip -D -p ipv4 -p udp -ud 5000 -d hello 127.0.0.1 > packet.bin\n\n"
+	      "Show the options for an IPv6 header and its ICMP module.\n\n"
+	      "  $ sendip -h -p ipv6 -p icmp\n", stderr);
 }
 
 static bool prepare_packet_options(packet_option *options, size_t count) {

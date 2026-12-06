@@ -1,3 +1,39 @@
+Repository snapshots
+====================
+
+The maintained repository uses YYYYMMDD tags. The VERSION file still
+identifies the base release used in the manual and RPM package source.
+
+20261202
+* Build with GNU Make 3.81, including the separate Hop-by-Hop and
+  Destination Options variants. Build MEC modules as part of the shared
+  dependency graph.
+* Add make check for offline packet and module regression tests.
+* Resolve module options before entering the packet loop, and reuse
+  packet storage with explicit ownership and finalization checks.
+* Derive the default BGP message type from its body. Keep an explicit
+  message type when supplied.
+* Commit IPv4 source-route state after the option is successfully added.
+* Synchronize the installed manual with the current options, and make
+  roff and HTML regeneration reproducible with SOURCE_DATE_EPOCH.
+
+20261122
+* Read raw payload inputs to EOF, including pipes and virtual files.
+* Keep manual include order stable and merge repeated section declarations.
+* Preserve local modules and other unrelated files during make clean.
+* Apply the ordinary long-option matching rules to getopt -W.
+
+20261121
+* Use numeric loopback addresses for dumps without a positional hostname.
+* Keep SendIP's bundled getopt symbols separate from the system getopt.
+* Preserve an existing manual when a replacement cannot be written.
+* Flush UDP latency reports promptly through files and pipes.
+* Harden module loading, argument parsing, packet layout and checksum
+  handling across the built-in protocol modules.
+
+Historical releases
+===================
+
 Changes between sendip-0.0.1 and sendip-0.0.2
 * Now compiles under libc5 as well as glibc
 

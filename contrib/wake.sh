@@ -1,21 +1,13 @@
 #! /bin/sh
 
-# Usage: wake <host> [<MAC address>]
+# Usage: wake.sh <host> [<MAC address>]
 #
-# <host> can be a host name or a dotted-quad IP address.
-# If the <MAC address> is not given, it is taken from ethers(5).
-# For this to work, if you give a host name as first argument, ethers
-# has to contain host names (as opposed to IP addresses).
+# The host can be a name or IPv4 address. Enter the MAC address as 12
+# hex digits or as six colon-separated pairs. With one argument, the
+# script looks up the literal host in /etc/ethers.
 #
-# Unless you have it already, you can build your ethers file like this:
-#
-# nmap -sP -PI 192.168.1.0/24	# prepare ARP cache with a ping-sweep
-# arp -a | awk '$5 == "[ether]" { printf("%s\t%s\n", $4, $1); }' \
-#        | sort >>/etc/ethers
-#
-# The 'magic packet' consists of 6 times 0xFF followed by 16 times
-# the hardware address of the NIC. This sequence can be encapsulated
-# in any kind of packet; I chose UDP to the discard port (9).
+# The script uses sendip from PATH and needs raw-socket privileges.
+# It sends the Wake-on-LAN payload over IPv4 UDP to port 9.
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || [ -z "$1" ]; then
   printf 'Usage: %s <host> [MAC address]\n' "$0" >&2

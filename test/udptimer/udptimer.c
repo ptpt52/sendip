@@ -7,17 +7,8 @@
  * themselves are just struct timeval, in host byte order, as produced by
  * gettimeofday().
  *
- * Packets that contain these timestamps can be produced by sendip.
- * Sample call:
- * 	sendip -l 2000 -p ipv4 -is 10.1.2.0/24 -id 10.2.3.4 \
- * 		-p udp -us r2 -ud 5000 -d t72 10.2.3.4
- * This will produce 2000 udp packets, with random 10.1.2.0/24 source
- * addresses and random source ports, and send them to 10.2.3.4:5000.
- * The packets will have 72-byte payloads, with the timestamp at the
- * beginning of the payload. The size of the timestamp is system
- * dependent; on 64-bit Linux systems, it's 16 bytes (2 8-bit integers).
- *
- * Usage: udptimer <port>
+ * Usage: udptimer [port]
+ * See test/README.mec for the loopback example and report format.
  *
  */
 #include <stdio.h>

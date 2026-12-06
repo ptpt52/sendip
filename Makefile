@@ -106,12 +106,12 @@ sendip.1:	$(PROGS) $(PROTOS) $(MEC_PROTOCOL_MODULES) VERSION help2man.sendip mec
 	@tmpdir=$$(mktemp -d "$@.XXXXXXXX") || exit 1; \
 	trap 'rm -f "$$tmpdir/$@"; rmdir "$$tmpdir"' 0; \
 	trap 'exit 1' HUP INT TERM; \
-	./help2man.sendip -n "Send arbitrary IP packets" -N -- \
+	./help2man.sendip -n "Assemble, inspect and send IP packets" -- \
 		$(addprefix ./,$(PROTOS) $(MEC_PROTOCOL_MODULES)) > "$$tmpdir/$@" && \
 	test -s "$$tmpdir/$@" && mv -f "$$tmpdir/$@" "$@"
 
-# This requires man2html, a relatively recent (post-2003?) one, at that
-sendipman.html:	sendip.1
+# Convert the generated manual to standalone HTML.
+sendipman.html:	sendip.1 Makefile
 	@tmpdir=$$(mktemp -d "$@.XXXXXXXX") || exit 1; \
 	trap 'rm -f "$$tmpdir/converted" "$$tmpdir/$@"; rmdir "$$tmpdir"' 0; \
 	trap 'exit 1' HUP INT TERM; \
@@ -124,7 +124,11 @@ sendipman.html:	sendip.1
 		tolower($$0) ~ /^[[:space:]]*<html([[:space:]>])/ { html=1 } \
 		/[^[:space:]]/ { body=1 } \
 		footer && /^Time: / { next } \
-		{ print; footer=(tolower($$0) == "using the manual pages.<br>") } \
+		{ \
+			sub(/<A HREF="[^"]*\/man2html">Return to Main Contents<\/A>/, ""); \
+			sub(/<A HREF="[^"]*\/man2html">man2html<\/A>/, "man2html"); \
+			print; footer=(tolower($$0) == "using the manual pages.<br>") \
+		} \
 		END { if (!html) exit 1 } \
 	' "$$tmpdir/converted" > "$$tmpdir/$@" || \
 		{ printf '%s\n' 'man2html did not produce a valid manual' >&2; exit 1; }; \

@@ -61,14 +61,10 @@ sendip_option esp_opts[] = {
 	{"s",1,"ESP Security Parameters Index","0"},
 	{"q",1,"ESP Sequence Number","0"},
 	{"p",1,"ESP Padding Length","Minimum needed for alignment"},
-	{"n",1,"ESP Next Header","Correct"},
-	{"i",1,"ESP IV (string, zN for N nul bytes, or rN for N random bytes)","None"},
-	{"I",1,"ESP ICV (string, zN for N nul bytes, or rN for N random bytes)","None"},
-	{	"k",1,"ESP Key (string, zN for N nul bytes, or rN for N random bytes)"
-		"  Not transmitted in the packet, but passed to the cryptographic "
-		"module(s), if any.",
-		"none"
-	},
+	{"n",1,"ESP Next Header by protocol name or number","Protocol of the following header"},
+	{"i",1,"ESP initialization vector in the byte argument format","None"},
+	{"I",1,"ESP integrity check value in the byte argument format","None"},
+	{"k",1,"Key bytes passed to the selected ESP crypto modules","none"},
 	{"a",1,"ESP authentication module", "none"},
 	{"c",1,"ESP cryptographic (encryption/privacy) module", "none"},
 };
